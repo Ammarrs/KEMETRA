@@ -1,4 +1,5 @@
 import { createContext, useContext, useState } from "react";
+import getTheme from './getTheme';
 
 const SettingsContext = createContext();
 
@@ -20,6 +21,7 @@ export function SettingsProvider({ children }) {
   const [personalization, setPersonalization] = useState(true);
 
   const value = {
+    getTheme,
     theme,
     setTheme,
     reducedMotion,

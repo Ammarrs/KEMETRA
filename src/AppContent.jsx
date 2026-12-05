@@ -5,9 +5,9 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { useSettings } from "./context/Settings/SettingsContext";
 
 function AppContent() {
-  const { theme } = useSettings();
+  const { theme, getTheme } = useSettings();
   return (
-    <div className={`font-body ${theme.toLowerCase()}`}>
+    <div className={`font-body ${getTheme(theme)}`}>
       <Routes>
         <Route path="/create-account" element={<SignUp />} />
         <Route path="/signup/*" element={<Navigate to="/create-account" replace />} />
