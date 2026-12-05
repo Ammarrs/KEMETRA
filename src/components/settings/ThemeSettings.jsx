@@ -1,11 +1,12 @@
 
 import SettingsCard from "./SettingsCard";
-import { FiMoon, FiSun } from "react-icons/fi";
+import { FiMonitor, FiMoon, FiSun } from "react-icons/fi";
 import { useSettings } from './../../context/Settings/SettingsContext';
 
 const themes = [
   { name: "Light", icon: FiSun },
   { name: "Dark", icon: FiMoon },
+  { name: "System", icon: FiMonitor },
 ];
 
 export default function ThemeSettings() {

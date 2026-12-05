@@ -35,7 +35,7 @@ const PlaybackSettings = () => {
           options={[
             { value: "normal", label: "Normal" },
             { value: "high", label: "High" },
-            { value: "dataSaver", label: "Data saver" },
+            { value: "low", label: "Low" },
           ]}
         />
       </SettingRow>
