@@ -31,7 +31,7 @@ function UserLayout() {
           <Route path="/stories" element={<Story />} />
           <Route path="/story/:id" element={<Story />} />
           <Route path="/about" element={<About />} />
-
+          
           {/* Auth & User Account Pages */}
           <Route path="/login" element={<Login />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />

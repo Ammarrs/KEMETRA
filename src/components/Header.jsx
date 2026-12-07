@@ -18,6 +18,7 @@ function Header() {
     { id: 2, linkName: "Explore Map", linkPath: "/explore-map" },
     { id: 3, linkName: "Timeline", linkPath: "/timeline" },
     { id: 4, linkName: "Stories", linkPath: "/stories" },
+    { id: 4, linkName: "Culture", linkPath: "/culture" },
     { id: 5, linkName: "Settings", linkPath: "/settings" },
   ];
 
