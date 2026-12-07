@@ -5,6 +5,7 @@ import { Route, Routes } from "react-router-dom";
 import Home from "../pages/Home";
 import ExploreMap from "../pages/ExploreMap";
 import HistoryTimeline from "../pages/HistoryTimeline";
+import CulturePage from "../pages/CulturePage";
 import Story from "../pages/Story";
 import About from "../pages/About";
 import Login from "../pages/Login";
@@ -28,6 +29,7 @@ function UserLayout() {
           <Route path="/explore-map" element={<ExploreMap />} />
           <Route path="/map" element={<ExploreMap />} />
           <Route path="/timeline" element={<HistoryTimeline />} />
+          <Route path="/culture" element={<CulturePage />} />
           <Route path="/stories" element={<Story />} />
           <Route path="/story/:id" element={<Story />} />
           <Route path="/about" element={<About />} />
