@@ -18,7 +18,7 @@ function Dashboard() {
         <Route path='admin-timeline' element={<Timeline/>}/>
         <Route path='admin-audio' element={<AudioRecords/>}/>
         <Route path='admin-3d' element={<Experiences/>}/>
-        <Route path='admin-settings' element={<AdminSettings/>}/>
+        {/* <Route path='admin-settings' element={<AdminSettings/>}/> */}
       </Routes>
     </div>
   )
