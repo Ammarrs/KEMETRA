@@ -23,7 +23,7 @@ const adminLinks = [
   { id: 4, path: '/admin/admin-timeline', name: 'Timeline', short: 'Timeline', icon: LuHourglass },
   { id: 5, path: '/admin/admin-audio', name: 'Audio Records', short: 'Audio', icon: LuHeadphones },
   { id: 6, path: '/admin/admin-3d', name: '3D Experiences', short: '3D', icon: LuBox },
-  { id: 7, path: '/admin/admin-settings', name: 'Settings', short: 'Settings', icon: LuSettings },
+  // { id: 7, path: '/admin/admin-settings', name: 'Settings', short: 'Settings', icon: LuSettings },
 ]
 
 // Small triangle mark for the compact layouts
