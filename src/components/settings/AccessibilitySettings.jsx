@@ -53,10 +53,10 @@ export default function AccessibilitySettings() {
             value={textSize}
             onChange={setTextSize}
             options={[
-              { value: "0.9", label: "Small" },
-              { value: "1", label: "Normal" },
-              { value: "1.1", label: "Large" },
-              { value: "1.2", label: "Extra large" },
+              { value: 90, label: "Small" },
+              { value: 100, label: "Normal" },
+              { value: 110, label: "Large" },
+              { value: 120, label: "Extra large" },
             ]}
           />
         </SettingRow>

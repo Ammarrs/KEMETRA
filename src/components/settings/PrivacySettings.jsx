@@ -5,11 +5,13 @@ import SelectControl from './SelectControl';
 import Toggle from './Toggle';
 import { useState } from 'react';
 import { FiShield } from 'react-icons/fi';
+import { useSettings } from '../../context/Settings/SettingsContext';
 const PrivacySettings = () => {
-  const [profileVisibility, setProfileVisibility] = useState("private");
-  const [analytics, setAnalytics] = useState(false);
-  const [personalization, setPersonalization] = useState(true);
-
+  const {
+    profileVisibility, setProfileVisibility,
+    analytics, setAnalytics,
+    personalization, setPersonalization,
+  } = useSettings();
   return (
     <SettingsCard
       title="Privacy"

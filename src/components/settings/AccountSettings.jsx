@@ -89,12 +89,7 @@ export default function AccountSettings() {
             >
               Edit profile
             </button>
-            <button
-              type="button"
-              className="rounded-lg border border-border px-4 py-2 text-xs font-semibold transition hover:border-primary hover:bg-surface"
-            >
-              Change password
-            </button>
+
 
           </div>
         </>

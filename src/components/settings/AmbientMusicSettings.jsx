@@ -47,9 +47,9 @@ export default function AmbientMusicSettings() {
             value={track}
             onChange={(value) => setTrack(value)}
             options={[
-              { value: "ancientEgypt", label: "Ancient Egypt" },
-              { value: "nileAtNight", label: "Nile at Night" },
-              { value: "desertWinds", label: "Desert Winds" },
+              { value: "Ancient Egypt", label: "Ancient Egypt" },
+              { value: "Nile at Night", label: "Nile at Night" },
+              { value: "Desert Winds", label: "Desert Winds" },
             ]}
           />
         </div>

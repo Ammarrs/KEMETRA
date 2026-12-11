@@ -5,7 +5,7 @@ import ExpandedNarrationTranscript from './listening experience/ExpandedNarratio
 const ListeningExperience = () => {
   return (
     <div>
-      <StoryAudioDock />
+      <StoryAudioDock audioSrc="/audio/giza_narration.mp3" />
       <EditorialReadingLayout />
       <ExpandedNarrationTranscript />
     </div>

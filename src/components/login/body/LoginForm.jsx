@@ -1,12 +1,15 @@
 import { Link } from "react-router-dom";
-import InputEmail from './form/InputEmail';
+import InputEmail from "./form/InputEmail";
 import InputPassword from "./form/InputPassword";
-import { FiArrowRight, FiArrowUpRight, FiLock, } from "react-icons/fi";
+import { FiArrowRight, FiArrowUpRight, FiLock, FiLoader } from "react-icons/fi";
 import { useAuth } from "../../../context/Authentication/authContext";
 
 export default function LoginForm() {
   const {
     login,
+    loggingIn,
+    userError,
+    setUserError,
     email,
     setEmailError,
     password,
@@ -24,19 +27,22 @@ export default function LoginForm() {
   const handleSubmit = (e) => {
     e.preventDefault();
 
+    if (loggingIn) return;
+
     const emailValidation = validateEmail(email);
     const passwordValidation = validatePassword(password);
 
     setEmailError(emailValidation);
     setPasswordError(passwordValidation);
+    setUserError("");
 
     if (emailValidation || passwordValidation) return;
 
-    login({ email, password }, rememberMe);
+    login(email, password, rememberMe);
   };
+
   return (
     <section className="mx-auto w-full max-w-xl font-body border-2 border-border p-5 rounded-3xl shadow-2xl">
-
       {/* Heading */}
       <div className="mb-8 space-y-3">
         <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
@@ -53,11 +59,10 @@ export default function LoginForm() {
       </div>
 
       {/* Form */}
-      <form className="space-y-6" onSubmit={handleSubmit}>
-        {/* Email */}
+      <form className="space-y-6" onSubmit={handleSubmit} aria-busy={loggingIn}>
         <InputEmail />
-        {/* Password */}
         <InputPassword />
+
         {/* Remember Me & Forgot Password */}
         <div className="flex items-center justify-between gap-3">
           <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
@@ -66,7 +71,8 @@ export default function LoginForm() {
               name="rememberMe"
               checked={rememberMe}
               onChange={handleCheckbox}
-              className="size-4 cursor-pointer rounded border-border accent-primary focus:ring-primar"
+              disabled={loggingIn}
+              className="size-4 cursor-pointer rounded border-border accent-primary focus:ring-primary"
             />
             Remember me
           </label>
@@ -79,15 +85,34 @@ export default function LoginForm() {
           </Link>
         </div>
 
+        {/* Server error */}
+        {userError && (
+          <p
+            role="alert"
+            className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-500"
+          >
+            {userError}
+          </p>
+        )}
+
         {/* Sign In Button */}
         <button
           type="submit"
-          className="flex h-12 w-full items-center justify-center gap-3 rounded-md bg-primary text-sm font-semibold text-secondary transition-all duration-300 hover:bg-primary-hover"
+          disabled={loggingIn}
+          className="flex h-12 w-full items-center justify-center gap-3 rounded-md bg-primary text-sm font-semibold text-secondary transition-all duration-300 hover:bg-primary-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-primary disabled:active:scale-100"
         >
-          <FiArrowRight className="text-base" />
-          Sign In
+          {loggingIn ? (
+            <>
+              <FiLoader className="animate-spin text-base" />
+              Signing in...
+            </>
+          ) : (
+            <>
+              <FiArrowRight className="text-base" />
+              Sign In
+            </>
+          )}
         </button>
-
       </form>
 
       {/* Divider */}
@@ -95,9 +120,7 @@ export default function LoginForm() {
 
       {/* Create Account */}
       <div className="space-y-3 text-center">
-        <p className="text-xs text-muted-foreground">
-          New to KEMETRA?
-        </p>
+        <p className="text-xs text-muted-foreground">New to KEMETRA?</p>
 
         <Link
           to="/create-account"
@@ -113,7 +136,6 @@ export default function LoginForm() {
         <FiLock className="shrink-0 text-sm" />
         <span>Your collection is private and stays yours.</span>
       </div>
-
     </section>
   );
 }
