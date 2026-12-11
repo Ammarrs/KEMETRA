@@ -30,6 +30,7 @@ export function AuthProvider({ children }) {
 
   const [sendingCode, setSendingCode] = useState(false);
 
+  const [savingProfile, setSavingProfile] = useState(false);
 
   const navigate = useNavigate();
   const login = async (email, password, rememberMe) => {
@@ -115,6 +116,41 @@ export function AuthProvider({ children }) {
     navigate("/login");
   };
 
+  const updateProfile = async ({ name, email }) => {
+    if (savingProfile) return { success: false };
+
+    try {
+      setSavingProfile(true);
+
+      const response = await fetch(`${BASE}/auth/me`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${getStoredToken()}`,
+        },
+        body: JSON.stringify({ name, email }),
+      });
+
+      const result = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new Error(result?.message || "Failed to update profile");
+      }
+
+      setUser(result.data);
+      return { success: true };
+    } catch (error) {
+      return {
+        success: false,
+        message:
+          error.message === "Failed to fetch"
+            ? "Can't reach the server"
+            : error.message,
+      };
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
 
   const forgotPassword = async (email) => {
@@ -183,6 +219,9 @@ export function AuthProvider({ children }) {
     setRememberMe,
     loggingIn,
     sendingCode,
+
+    savingProfile,
+    updateProfile
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
