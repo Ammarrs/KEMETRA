@@ -1,4 +1,3 @@
-
 import ProfileSidebar from "../components/profile/ProfileSidebar";
 import AccountDetails from "../components/profile/AccountDetails";
 import SavedPlaces from "../components/profile/SavedPlaces";
@@ -33,22 +32,34 @@ export default function Profile() {
           <div className="flex min-w-0 flex-1 flex-col gap-8">
 
             {/* Account Details */}
-            <AccountDetails />
+            <div id="account-details" className="scroll-mt-24">
+              <AccountDetails />
+            </div>
 
             {/* Saved Places */}
-            <SavedPlaces />
+            <div id="saved-places" className="scroll-mt-24">
+              <SavedPlaces />
+            </div>
 
             {/* Saved Stories */}
-            <SavedStories />
+            <div id="saved-stories" className="scroll-mt-24">
+              <SavedStories />
+            </div>
 
             {/* Recently Explored */}
-            <RecentlyExplored />
+            <div id="recently-explored" className="scroll-mt-24">
+              <RecentlyExplored />
+            </div>
 
             {/* Field Guides */}
-            <FieldGuides />
+            <div id="field-guides" className="scroll-mt-24">
+              <FieldGuides />
+            </div>
 
             {/* Listening History */}
-            <ListeningHistory />
+            <div id="listening-history" className="scroll-mt-24">
+              <ListeningHistory />
+            </div>
 
           </div>
         </div>
