@@ -1,9 +1,11 @@
-
 import { useState } from "react"
+import { Navigate } from "react-router-dom"
+import { useAuth } from "../context/Authentication/authContext"
 import karnakImage from "../images/karnak-temple.jpg"
 
 function ResetPassword() {
-  const [email, setEmail] = useState("")
+  const { email } = useAuth()
+
   const [code, setCode] = useState("")
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
@@ -13,15 +15,14 @@ function ResetPassword() {
   const [success, setSuccess] = useState("")
   const [loading, setLoading] = useState(false)
 
+  if (!email?.trim()) {
+    return <Navigate to="/forgot-password" replace />
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError("")
     setSuccess("")
-
-    if (!email.trim()) {
-      setError("Please enter your email address.")
-      return
-    }
 
     if (!/^\d{6}$/.test(code.trim())) {
       setError("Please enter a valid 6-digit verification code.")
@@ -137,27 +138,6 @@ function ResetPassword() {
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-5">
-
-              {/* Email Address */}
-              <div>
-                <label
-                  htmlFor="reset-email"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  Email Address
-                </label>
-
-                <input
-                  id="reset-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email address"
-                  autoComplete="email"
-                  required
-                  className="w-full rounded-md border border-[#D8D0C3] bg-white px-4 py-3 text-sm outline-none focus:border-[#B28A38]"
-                />
-              </div>
 
               {/* Verification Code */}
               <div>
