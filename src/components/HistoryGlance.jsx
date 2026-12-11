@@ -1,8 +1,18 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { ArrowLink, CONTAINER, SectionTitle } from "./Shared";
-import { TIMELINE } from "../data/kemetraData";
+import { getTimeline } from "../services/api";
 
 export default function HistoryGlance() {
+  const [timeline, setTimeline] = useState([]);
+
+  useEffect(() => {
+    getTimeline()
+      .then((data) => setTimeline(data))
+      .catch((error) => {
+        console.error("Failed to load timeline:", error);
+      });
+  }, []);
+
   return (
     <section
       id="timeline"
@@ -21,7 +31,7 @@ export default function HistoryGlance() {
             aria-hidden="true"
           />
 
-          {TIMELINE.map((era, i) => (
+          {timeline.map((era, i) => (
             <li key={era.id} className="relative">
               <div className="relative flex h-6 items-center">
                 {i === 0 ? (
