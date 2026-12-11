@@ -10,7 +10,7 @@ import AdminSettings from './AdminSettings';
 
 function Dashboard() {
   return (
-    <div>
+    <div className='min-w-0 flex-1'>
       <Routes>
         <Route path='admin-overview' element={<Overview/>}/>
         <Route path='admin-stories' element={<Stories/>}/>
@@ -18,7 +18,7 @@ function Dashboard() {
         <Route path='admin-timeline' element={<Timeline/>}/>
         <Route path='admin-audio' element={<AudioRecords/>}/>
         <Route path='admin-3d' element={<Experiences/>}/>
-        <Route path='admin-settings' element={<AdminSettings/>}/>
+        {/* <Route path='admin-settings' element={<AdminSettings/>}/> */}
       </Routes>
     </div>
   )
