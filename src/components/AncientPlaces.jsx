@@ -1,10 +1,20 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { ArrowLink, CONTAINER, EraBadge, SectionTitle } from "./Shared";
-import { PLACES } from "../data/kemetraData";
+import { getPlaces } from "../services/api";
 
 export default function AncientPlaces() {
+  const [places, setPlaces] = useState([]);
+
+  useEffect(() => {
+    getPlaces()
+      .then((data) => setPlaces(data))
+      .catch((error) => {
+        console.error("Failed to load places:", error);
+      });
+  }, []);
+
   return (
     <section className="border-b border-divider bg-background pb-[79px] pt-20">
       <div className={CONTAINER}>
@@ -15,7 +25,7 @@ export default function AncientPlaces() {
         />
 
         <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {PLACES.map((place) => (
+          {places.map((place) => (
             <Link key={place.id} to="/explore-map" className="group block">
               <div className="h-[248px] overflow-hidden rounded">
                 <img
