@@ -140,28 +140,6 @@ const StoryEditorialHeader = () => {
             <span>WRITTEN STORY</span>
             <span>AUDIO · SAMPLE EPISODE</span>
 
-            <button
-              type="button"
-              onClick={handleSaveStory}
-              disabled={
-                !token ||
-                !story ||
-                story._id !== id ||
-                loading ||
-                saving ||
-                savedLoading ||
-                Boolean(savedError)
-              }
-              className="flex items-center justify-center gap-2 rounded-lg border border-primary px-4 py-2 text-primary transition-all hover:bg-primary hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {isSaved ? <FaBookmark /> : <FaRegBookmark />}
-
-              {saving
-                ? "Please wait..."
-                : isSaved
-                  ? "Remove Saved Story"
-                  : "Save Story"}
-            </button>
 
           </div>
 

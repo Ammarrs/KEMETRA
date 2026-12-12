@@ -10,7 +10,6 @@ const Story = () => {
         <StoryIntroduction />
         <ListeningExperience />
       </div>
-      <ContinueDiscovering />
     </div>
   )
 }
