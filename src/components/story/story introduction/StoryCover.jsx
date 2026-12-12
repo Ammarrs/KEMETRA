@@ -1,4 +1,4 @@
-import { useStory } from "../../../context/story/StoryContext";
+﻿import { useStory } from "../../../context/story/StoryContext";
 
 const StoryCover = () => {
   const { story } = useStory();
@@ -7,7 +7,7 @@ const StoryCover = () => {
       {/* Hero Image */}
       <div className="overflow-hidden rounded-sm bg-linear-to-br from-surface via-primary to-foreground">
         <img
-          src={story?.story_cover.image_url}
+          src={story?.story_cover?.image_url}
           alt="The three great pyramids of Giza across the desert plateau"
           className="aspect-[2.92/1] w-full object-cover max-md:aspect-4/3"
         />

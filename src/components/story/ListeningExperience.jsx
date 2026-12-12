@@ -1,4 +1,4 @@
-
+﻿
 import StoryAudioDock from "./listening experience/StoryAudioDock";
 import EditorialReadingLayout from "./listening experience/EditorialReadingLayout";
 import ExpandedNarrationTranscript from "./listening experience/ExpandedNarrationTranscript";
@@ -14,7 +14,7 @@ const ListeningExperience = () => {
       <StoryAudioDock
         audioSrc="/audio/giza_narration.mp3"
         title={title}
-      // coverSrc={story?.story_cover.image_url}
+        coverSrc={story?.story_cover?.image_url}
       />
 
       <EditorialReadingLayout />
