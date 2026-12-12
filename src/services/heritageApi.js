@@ -3,10 +3,7 @@ import axios from "axios";
 const BASE = import.meta.env.VITE_API_BASE_URL;
 
 const api = axios.create({
-  baseURL: (import.meta.env.VITE_API_BASE_URL || "${Base}/api/v1").replace(
-    /\/$/,
-    "",
-  ),
+  baseURL: (BASE + "/api/v1").replace(/\/$/, ""),
   timeout: 15000,
 });
 
