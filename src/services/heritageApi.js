@@ -7,7 +7,7 @@ const api = axios.create({
   timeout: 15000,
 });
 
-const IsAdmin = user?.role?.toLowerCase() === "admin";
+//const IsAdmin = user?.role?.toLowerCase() === "admin";
 
 export const getTimeline = async () => (await api.get("/timeline")).data.data;
 export const getPlaces = async () => (await api.get("/places")).data.data;
