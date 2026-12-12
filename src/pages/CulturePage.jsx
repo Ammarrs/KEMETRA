@@ -38,18 +38,26 @@ export default function CulturePage() {
     return matchesCultureItem(item, query, category, era);
   }
 
+  function goToSection(id) {
+    if (id === "all-dimensions") reset();
+    else setActive(id);
+    document.getElementById(id)?.scrollIntoView();
+  }
+
   const crafts = CRAFTS.filter(matches);
   const foods = FOODS.filter(matches);
   const symbols = SYMBOLS.filter(matches);
   const featured = matches(FEATURED_FOOD);
   const voices = matches(VOICE);
   const links = [
-    ["all-dimensions", ar ? "كل الأبعاد" : "All Dimensions", true],
-    ["traditional-crafts", ar ? "الحرف التقليدية والحرفيون" : "Traditional Crafts & Artisans", crafts.length > 0],
-    ["culinary-eternity", ar ? "المطبخ الأصيل" : "Traditional Cuisine", foods.length > 0 || featured],
-    ["sacred-symbols", ar ? "الرموز المقدسة" : "Sacred Symbols & Meanings", symbols.length > 0],
-    ["voices-journey", ar ? "أصوات السوق والنيل" : "Voices of the Souq & Nile", voices]
+    { id: "all-dimensions", label: ar ? "كل الأبعاد" : "All Dimensions", enabled: true },
+    { id: "traditional-crafts", label: ar ? "الحرف التقليدية والحرفيون" : "Traditional Crafts & Artisans", enabled: crafts.length > 0 },
+    { id: "culinary-eternity", label: ar ? "المطبخ الأصيل" : "Traditional Cuisine", enabled: foods.length > 0 || featured },
+    { id: "sacred-symbols", label: ar ? "الرموز المقدسة" : "Sacred Symbols & Meanings", enabled: symbols.length > 0 },
+    { id: "voices-journey", label: ar ? "أصوات السوق والنيل" : "Voices of the Souq & Nile", enabled: voices }
   ];
+  const visibleLinks = links.filter((link) => link.enabled);
+  const currentId = visibleLinks.some((link) => link.id === active) ? active : "all-dimensions";
 
   return (
     <main lang={ar ? "ar" : "en"} dir={ar ? "rtl" : "ltr"} className="culture-page min-h-screen bg-background font-body text-foreground">
@@ -57,7 +65,21 @@ export default function CulturePage() {
       <div className="culture-nav sticky top-[87px] z-30 border-b border-divider bg-surface shadow-sm">
         <div className={`${CONTAINER} flex min-w-0 items-center justify-between gap-2 py-2`}>
           <nav className="culture-nav-scroll flex min-w-0 flex-1 items-center gap-1 overflow-x-auto whitespace-nowrap py-1" aria-label={ar ? "أقسام الثقافة" : "Culture sections"}>
-            {links.filter((link) => link[2]).map(([id, label]) => <a key={id} href={`#${id}`} onClick={() => { if (id === "all-dimensions") reset(); else setActive(id); }} aria-current={(links.some((link) => link[0] === active && link[2]) ? active : "all-dimensions") === id ? "location" : undefined} className={`shrink-0 rounded px-3 py-2.5 text-[13px] font-semibold transition-colors ${(links.some((link) => link[0] === active && link[2]) ? active : "all-dimensions") === id ? "bg-gold text-[#0c131f]" : "text-foreground hover:bg-surface-secondary"}`}>{label}</a>)}
+            {visibleLinks.map((link) => {
+              const isCurrent = currentId === link.id;
+
+              return (
+                <button
+                  key={link.id}
+                  type="button"
+                  onClick={() => goToSection(link.id)}
+                  aria-current={isCurrent ? "location" : undefined}
+                  className={`shrink-0 rounded px-3 py-2.5 text-[12px] font-semibold transition-colors sm:text-[13px] ${isCurrent ? "bg-gold text-[#0c131f]" : "text-foreground hover:bg-surface-secondary"}`}
+                >
+                  {link.label}
+                </button>
+              );
+            })}
           </nav>
           <button type="button" aria-label={ar ? "عرض شبكي مضغوط" : "Compact grid"} aria-pressed={compact} title={ar ? "تغيير حجم العرض" : "Toggle compact grid"} onClick={() => setCompact(!compact)} className={`shrink-0 rounded p-3 ${compact ? "bg-gold text-[#0c131f]" : "bg-surface-secondary"}`}><Grid2X2 className="h-4 w-4" /></button>
         </div>
