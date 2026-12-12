@@ -7,17 +7,17 @@ const sections = [
   {
     number: "I",
     title: "A landscape, not a single monument",
-    id: "landscape",
+
   },
   {
     number: "II",
     title: "The human scale of stone",
-    id: "human-scale",
+
   },
   {
     number: "III",
     title: "A heritage still in conversation",
-    id: "heritage",
+
   },
 ];
 
@@ -35,8 +35,7 @@ const StoryCompanion = () => {
 
           <div className="space-y-5">
             {sections.map((item) => (
-              <a
-                href={`#${item.id}`}
+              <samp
                 key={item.number}
                 className="group flex items-start gap-4 rounded-sm focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-4"
               >
@@ -47,7 +46,7 @@ const StoryCompanion = () => {
                 <span className="text-[12px] leading-[1.6] text-foreground transition-colors group-hover:text-gold">
                   {item.title}
                 </span>
-              </a>
+              </samp>
             ))}
           </div>
         </div>
@@ -69,17 +68,13 @@ const StoryCompanion = () => {
               {story?.story_related_place || "Place unavailable"}
             </p>
 
-            <p className="text-[12px] text-muted">
-              Giza Plateau · Egypt
-            </p>
-
             <p className="text-[12px] leading-relaxed text-muted">
               {story?.story_era || "Era unavailable"}
             </p>
           </div>
 
           <Link
-            to="/"
+            to="/explore-map"
             className="group inline-flex items-center gap-2 text-[11px] font-semibold text-foreground transition-colors hover:text-gold focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-4"
           >
             Return to Giza on the map

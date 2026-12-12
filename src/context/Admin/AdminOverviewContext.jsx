@@ -1,7 +1,8 @@
-import React, { createContext, useCallback, useContext, useState } from "react";
+﻿import React, { createContext, useCallback, useContext, useState } from "react";
 import api from "../../services/api.js";
 
 const AdminOverviewContext = createContext();
+const BASE = import.meta.VITE_API_BASE_URL
 
 export function AdminOverviewProvider({ children }) {
   const [overview, setOverview] = useState(null);
@@ -13,7 +14,7 @@ export function AdminOverviewProvider({ children }) {
       setLoading(true);
       setError(null);
 
-      const response = await api.get("/api/v1/admin/dashboard/overview");
+      const response = await api.get(`/api/v1/admin/dashboard/overview`);
 
       setOverview(response.data.data);
     } catch (error) {

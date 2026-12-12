@@ -1,4 +1,4 @@
-
+﻿
 import mapPlaces from "../../data/mapPlaces"
 
 function EgyptMap({ places, selectedPlace, onSelectPlace }) {
@@ -176,7 +176,9 @@ function EgyptMap({ places, selectedPlace, onSelectPlace }) {
 
           {/* Four original historical locations only */}
           {mapPlaces.map((place) => {
-            const isSelected = selectedPlace.id === place.id
+            const apiPlace = places.find((item) => item.mapId === place.id)
+            if (!apiPlace) return null
+            const isSelected = selectedPlace?.id === apiPlace.id
 
             return (
               <g
@@ -184,16 +186,16 @@ function EgyptMap({ places, selectedPlace, onSelectPlace }) {
                 className="cursor-pointer outline-none"
                 onClick={() =>
                   onSelectPlace(
-                    places.find((item) => item.id === place.id)
+                    apiPlace
                   )
                 }
                 role="button"
                 tabIndex="0"
-                aria-label={`Select ${place.name}`}
+                aria-label={`Select ${apiPlace.name}`}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" || event.key === " ") {
                     onSelectPlace(
-                      places.find((item) => item.id === place.id)
+                      apiPlace
                     )
                   }
                 }}
@@ -241,7 +243,7 @@ function EgyptMap({ places, selectedPlace, onSelectPlace }) {
                       : "pointer-events-none fill-[#34302A] text-[10px]"
                   }
                 >
-                  {place.name}
+                  {apiPlace.name}
                 </text>
               </g>
             )
@@ -266,7 +268,7 @@ function EgyptMap({ places, selectedPlace, onSelectPlace }) {
               y="21"
               className="fill-[#514A3D] text-[10px]"
             >
-              4 curated places · {selectedPlace.name} selected
+              {mapPlaces.filter((marker) => places.some((item) => item.mapId === marker.id)).length} curated places Â· {selectedPlace?.name} selected
             </text>
           </g>
 
@@ -324,7 +326,7 @@ function EgyptMap({ places, selectedPlace, onSelectPlace }) {
             y="772"
             className="fill-[#746B5D] text-[9px]"
           >
-            KEMETRA · Schematic geography · Approximate locations · Not for navigation
+            KEMETRA Â· Schematic geography Â· Approximate locations Â· Not for navigation
           </text>
         </g>
       </svg>
@@ -333,3 +335,4 @@ function EgyptMap({ places, selectedPlace, onSelectPlace }) {
 }
 
 export default EgyptMap
+

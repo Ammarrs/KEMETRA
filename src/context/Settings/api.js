@@ -1,4 +1,4 @@
-const BASE = import.meta.env.VITE_API_BASE_URL;
+﻿const BASE = import.meta.env.VITE_API_BASE_URL;
 const keyMap = {
   reducedMotion: "reduced_motion",
   rememberPlayback: "remember_playback",
@@ -28,7 +28,7 @@ export const fromApi = (s) => ({
 });
 
 export async function fetchSettings() {
-  const res = await fetch(`${BASE}/settings`, { headers: getHeaders() });
+  const res = await fetch(`${BASE}/api/v1/settings`, { headers: getHeaders() });
   const json = await res.json();
   if (!res.ok) throw new Error(json.message || "Failed to load settings");
   return fromApi(json.data);
@@ -44,7 +44,7 @@ export async function patchSettings(changes) {
     body[keyMap[key] || key] = key === "textSize" ? value / 100 : value;
   })
 
-  const res = await fetch(`${BASE}/settings`, {
+  const res = await fetch(`${BASE}/api/v1/settings`, {
     method: "PATCH",
     headers: getHeaders(),
     body: JSON.stringify(body),

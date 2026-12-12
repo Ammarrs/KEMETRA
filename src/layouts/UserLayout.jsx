@@ -31,14 +31,18 @@ function UserLayout() {
           <Route path="/map" element={<ExploreMap />} />
           <Route path="/timeline" element={<HistoryTimeline />} />
           <Route path="/culture" element={<CulturePage />} />
+
           <Route path="/stories" element={<Story />} />
           <Route path="/story/:id" element={<Story />} />
+          <Route path="/stories/:id" element={<Story />} />
+          <Route path="/story" element={<Story />} />
+
           <Route path="/about" element={<About />} />
-          
+
           {/* Auth & User Account Pages */}
           <Route path="/login" element={<Login />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/create-account" element={SignUp}/>
+          <Route path="/sign-up" element={<SignUp/>}/>
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/reset-password" element={<ResetPassword />} />

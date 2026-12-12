@@ -1,8 +1,9 @@
-
+﻿
 import { createContext, useCallback, useContext, useState } from "react";
 import api from "../../services/api";
 
 const AdminStoriesContext = createContext(null);
+const BASE = import.meta.VITE_API_BASE_URL
 
 // Convert backend story fields into frontend fields
 const formatStory = (story) => ({
@@ -60,7 +61,7 @@ export function AdminStoriesProvider({ children }) {
       setLoading(true);
       setError(null);
 
-      const response = await api.get("/api/v1/stories");
+      const response = await api.get(`/api/v1/stories`);
       // console.log("full response",  response.data)
 
       const formattedStories = response.data.data.allStories.map(formatStory);
@@ -83,7 +84,7 @@ export function AdminStoriesProvider({ children }) {
       const formData = createStoryFormData(story);
 
       const response = await api.post(
-        "/api/v1/stories/add",
+        "/stories/add",
         formData
       );
 
@@ -108,7 +109,7 @@ export function AdminStoriesProvider({ children }) {
       const formData = createStoryFormData(story);
 
       const response = await api.patch(
-        `/api/v1/stories/${id}`,
+        `/stories/${id}`,
         formData
       );
 
@@ -134,7 +135,7 @@ export function AdminStoriesProvider({ children }) {
     try {
       setError(null);
 
-      await api.delete(`/api/v1/stories/${id}`);
+      await api.delete(`/stories/${id}`);
 
       setStories((current) =>
         current.filter((story) => story.id !== id)

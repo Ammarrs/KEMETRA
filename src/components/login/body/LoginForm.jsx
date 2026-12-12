@@ -123,7 +123,7 @@ export default function LoginForm() {
         <p className="text-xs text-muted-foreground">New to KEMETRA?</p>
 
         <Link
-          to="/create-account"
+          to="/sign-up"
           className="inline-flex items-center gap-1 text-sm font-medium text-foreground transition-colors hover:text-primary"
         >
           Create Account
