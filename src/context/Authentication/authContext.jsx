@@ -122,7 +122,7 @@ export function AuthProvider({ children }) {
     try {
       setSavingProfile(true);
 
-      const response = await fetch(`${BASE}/api/v1/auth/me`, {
+      const response = await fetch(`https://kemetra-api.vercel.app/api/v1/auth/login`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
