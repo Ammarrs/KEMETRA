@@ -2,7 +2,12 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { validateEmail, validatePassword } from "./authValidation";
-const BASE = import.meta.env.VITE_API_BASE_URL;
+
+const BASE = (
+  import.meta.env.VITE_API_BASE_URL ||
+  import.meta.env.VITE_API_URL ||
+  "http://localhost:3000/api/v1"
+).replace(/\/+$/, "");
 
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
@@ -16,6 +21,7 @@ const clearToken = () => {
 };
 
 export function AuthProvider({ children }) {
+  const [token, setToken] = useState(null);
   const [user, setUser] = useState(null);
   const [userLoading, setUserLoading] = useState(true);
   const [loggingIn, setLoggingIn] = useState(false);
@@ -29,10 +35,10 @@ export function AuthProvider({ children }) {
   const [rememberMe, setRememberMe] = useState(false);
 
   const [sendingCode, setSendingCode] = useState(false);
-
   const [savingProfile, setSavingProfile] = useState(false);
 
   const navigate = useNavigate();
+
   const login = async (email, password, rememberMe) => {
     if (loggingIn) return false;
 
@@ -52,14 +58,24 @@ export function AuthProvider({ children }) {
         throw new Error(result?.message || "Login failed");
       }
 
-      const { token, ...userData } = result.data;
+      const { token: newToken, ...userData } = result.data || {};
+
+      if (!newToken) {
+        throw new Error("Authentication token is missing");
+      }
 
       clearToken();
-      (rememberMe ? localStorage : sessionStorage).setItem("token", token);
 
+      (rememberMe ? localStorage : sessionStorage).setItem(
+        "token",
+        newToken
+      );
+
+      setToken(newToken);
       setUser(userData);
       setConnected(true);
       setPassword("");
+
       navigate("/");
       return true;
     } catch (error) {
@@ -68,6 +84,7 @@ export function AuthProvider({ children }) {
           ? "Can't reach the server"
           : error.message
       );
+
       return false;
     } finally {
       setLoggingIn(false);
@@ -78,29 +95,40 @@ export function AuthProvider({ children }) {
     const savedToken = getStoredToken();
 
     if (!savedToken) {
+      setToken(null);
       setUserLoading(false);
       return;
     }
 
     try {
       const response = await fetch(`${BASE}/auth/me`, {
-        headers: { Authorization: `Bearer ${savedToken}` },
+        headers: {
+          Authorization: `Bearer ${savedToken}`,
+        },
       });
 
       const result = await response.json().catch(() => null);
 
       if (!response.ok) {
-        const err = new Error(result?.message || "Authentication failed");
+        const err = new Error(
+          result?.message || "Authentication failed"
+        );
+
         err.status = response.status;
         throw err;
       }
 
+      if (getStoredToken() !== savedToken) return;
+
+      setToken(savedToken);
       setUser(result.data);
       setConnected(true);
     } catch (error) {
+      if (getStoredToken() !== savedToken) return;
 
       if (error.status === 401) {
         clearToken();
+        setToken(null);
         setUser(null);
         setConnected(false);
       }
@@ -111,8 +139,10 @@ export function AuthProvider({ children }) {
 
   const logout = () => {
     clearToken();
+    setToken(null);
     setUser(null);
     setConnected(false);
+
     navigate("/login");
   };
 
@@ -134,10 +164,13 @@ export function AuthProvider({ children }) {
       const result = await response.json().catch(() => null);
 
       if (!response.ok) {
-        throw new Error(result?.message || "Failed to update profile");
+        throw new Error(
+          result?.message || "Failed to update profile"
+        );
       }
 
       setUser(result.data);
+
       return { success: true };
     } catch (error) {
       return {
@@ -152,7 +185,6 @@ export function AuthProvider({ children }) {
     }
   };
 
-
   const forgotPassword = async (email) => {
     if (sendingCode) return { success: false };
 
@@ -160,38 +192,52 @@ export function AuthProvider({ children }) {
       setSendingCode(true);
       setUserError("");
 
-      const response = await fetch(`${BASE}/auth/forgot_password`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
+      const response = await fetch(
+        `${BASE}/auth/forgot_password`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ email }),
+        }
+      );
 
       const result = await response.json().catch(() => null);
 
       if (!response.ok) {
-        throw new Error(result?.message || "Failed to send reset code");
+        throw new Error(
+          result?.message || "Failed to send reset code"
+        );
       }
 
-      return { success: true, message: result.message };
+      return {
+        success: true,
+        message: result?.message,
+      };
     } catch (error) {
       const message =
         error.message === "Failed to fetch"
           ? "Can't reach the server"
           : error.message;
+
       setUserError(message);
-      return { success: false, message };
+
+      return {
+        success: false,
+        message,
+      };
     } finally {
       setSendingCode(false);
     }
   };
-
-
 
   useEffect(() => {
     getUserAfterLogin();
   }, []);
 
   const value = {
+    token,
     user,
     setUser,
     userLoading,
@@ -217,12 +263,15 @@ export function AuthProvider({ children }) {
 
     rememberMe,
     setRememberMe,
-    loggingIn,
     sendingCode,
 
     savingProfile,
-    updateProfile
+    updateProfile,
   };
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
