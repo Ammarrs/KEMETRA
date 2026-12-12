@@ -22,7 +22,7 @@ export function StoryProvider({ children }) {
       setError(null);
 
       const response = await fetch(
-        `${BASE}/api/v1/stories/${id}`
+        `${BASE}/stories/${id}`
       );
 
       const result = await response.json();
@@ -33,7 +33,7 @@ export function StoryProvider({ children }) {
 
       setStory(result.data);
     } catch (err) {
-      console.log(err.mess);
+      console.error("Failed to fetch story:", err.message);
 
       setError(err.message);
       setStory(null);
@@ -71,3 +71,4 @@ export function useStory() {
 
   return context;
 }
+
