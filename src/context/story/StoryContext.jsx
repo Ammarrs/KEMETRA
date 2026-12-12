@@ -9,11 +9,6 @@ import { useParams } from "react-router-dom";
 const BASE = import.meta.env.VITE_API_BASE_URL;
 
 
-
-
-
-
-
 const StoryContext = createContext(null);
 export function StoryProvider({ children }) {
   const [story, setStory] = useState(null);
@@ -25,9 +20,10 @@ export function StoryProvider({ children }) {
     try {
       setLoading(true);
       setError(null);
+      console.log(`${BASE}/stories/${id}`);
 
       const response = await fetch(
-        `${BASE}/stories/${id}`
+        `http://localhost:3000/api/v1/stories/6b0c67c75275c6044c783650`
       );
 
       const result = await response.json();
@@ -38,6 +34,8 @@ export function StoryProvider({ children }) {
 
       setStory(result.data);
     } catch (err) {
+      console.log(err.message);
+
       setError(err.message);
       setStory(null);
     } finally {

@@ -1,7 +1,6 @@
 
 import StoryIntroduction from './../components/story/StoryIntroduction';
 import ListeningExperience from './../components/story/ListeningExperience';
-import ContinueDiscovering from '../components/story/ContinueDiscovering';
 
 const Story = () => {
   return (
