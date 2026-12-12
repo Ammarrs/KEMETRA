@@ -1,117 +1,15 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+
 import AdminStoriesHeader from "../../components/admin/stories/AdminStoriesHeader";
 import StoriesFilters from "../../components/admin/stories/StoriesFilters";
 import StoriesTable from "../../components/admin/stories/StoriesTable";
 import StoriesPagination from "../../components/admin/stories/StoriesPagination";
 import StoryEditorModal from "../../components/admin/stories/StoryEditorModal";
 
+import { useAdminStories } from "../../context/Admin/AdminStoriesContext";
+
 const pyramid = "/story/592b737b45f754171d2663cd232cf9bd1602e461.jpg";
-const initialStories = [
-  {
-    id: 1,
-    title: "Giza: a horizon in stone",
-    language: "English",
-    version: 3,
-    era: "Pharaonic",
-    place: "Giza Pyramids",
-    status: "Draft",
-    updated: "2026-10-30",
-    updatedLabel: "30 Oct 2026",
-    image: pyramid,
-    summary: "A closer look at landscape, craft and human imagination.",
-  },
-  {
-    id: 2,
-    title: "A sanctuary above the city",
-    language: "English",
-    version: 2,
-    era: "Coptic",
-    place: "The Hanging Church",
-    status: "Published",
-    updated: "2026-10-30",
-    updatedLabel: "30 Oct 2026",
-    image: pyramid,
-    summary: "A story about a layered place of worship in historic Cairo.",
-  },
-  {
-    id: 3,
-    title: "The art of the courtyard",
-    language: "English",
-    version: 2,
-    era: "Islamic",
-    place: "Sultan Hassan",
-    status: "Published",
-    updated: "2026-10-29",
-    updatedLabel: "29 Oct 2026",
-    image: pyramid,
-    summary: "Architecture, movement and light within the courtyard.",
-  },
-  {
-    id: 4,
-    title: "Along the Nile at Philae",
-    language: "English",
-    version: 1,
-    era: "Pharaonic",
-    place: "Philae Temple",
-    status: "Archived",
-    updated: "2026-10-28",
-    updatedLabel: "28 Oct 2026",
-    image: pyramid,
-    summary: "A temple landscape shaped by water and movement.",
-  },
-  {
-    id: 5,
-    title: "Reading the walls of Karnak",
-    language: "English",
-    version: 1,
-    era: "Pharaonic",
-    place: "Karnak Temple",
-    status: "Draft",
-    updated: "2026-10-27",
-    updatedLabel: "27 Oct 2026",
-    image: pyramid,
-    summary: "Reading architecture and inscription together.",
-  },
-  {
-    id: 6,
-    title: "Light through carved wood",
-    language: "English",
-    version: 1,
-    era: "Coptic",
-    place: "The Hanging Church",
-    status: "Draft",
-    updated: "2026-10-26",
-    updatedLabel: "26 Oct 2026",
-    image: pyramid,
-    summary: "Material, craft and filtered light in a historic church.",
-  },
-  {
-    id: 7,
-    title: "A city around a mosque",
-    language: "English",
-    version: 3,
-    era: "Islamic",
-    place: "Sultan Hassan",
-    status: "Published",
-    updated: "2026-10-25",
-    updatedLabel: "25 Oct 2026",
-    image: pyramid,
-    summary: "A connected city of worship, learning and trade.",
-  },
-  {
-    id: 8,
-    title: "Giza, a landscape of memory",
-    language: "English",
-    version: 2,
-    era: "Pharaonic",
-    place: "Giza Pyramids",
-    status: "Published",
-    updated: "2026-10-24",
-    updatedLabel: "24 Oct 2026",
-    image: pyramid,
-    summary: "How landscape carries memory beyond a single monument.",
-  },
-];
+
 const emptyStory = {
   id: null,
   title: "",
@@ -120,25 +18,50 @@ const emptyStory = {
   era: "Pharaonic",
   place: "",
   status: "Draft",
-  updated: "2026-11-14",
-  updatedLabel: "14 Nov 2026",
+  updated: new Date().toISOString().slice(0, 10),
+  updatedLabel: new Date().toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }),
   image: pyramid,
   summary: "",
   isNew: true,
 };
 
 const Stories = () => {
-  const [stories, setStories] = useState(initialStories);
+  // Context
+  const {
+    stories,
+    loading,
+    error,
+    fetchStories,
+    addStory,
+    updateStory,
+    deleteStory,
+  } = useAdminStories();
+
+  // UI States
   const [filters, setFilters] = useState({
     search: "",
     era: "all",
     status: "all",
     order: "newest",
   });
+
   const [page, setPage] = useState(1);
   const [draft, setDraft] = useState(null);
+  const [actionError, setActionError] = useState("");
+
+  // Fetch stories from backend
+  useEffect(() => {
+    fetchStories();
+  }, [fetchStories]);
+
+  // Filter and sort stories
   const filteredStories = useMemo(() => {
     const query = filters.search.trim().toLowerCase();
+
     const result = stories.filter(
       (story) =>
         (!query ||
@@ -146,101 +69,240 @@ const Stories = () => {
         (filters.era === "all" || story.era === filters.era) &&
         (filters.status === "all" || story.status === filters.status),
     );
-    return [...result].sort((a, b) =>
-      filters.order === "title"
-        ? a.title.localeCompare(b.title)
-        : filters.order === "oldest"
-          ? a.updated.localeCompare(b.updated)
-          : b.updated.localeCompare(a.updated),
-    );
+
+    return [...result].sort((a, b) => {
+      if (filters.order === "title") {
+        return a.title.localeCompare(b.title);
+      }
+
+      if (filters.order === "oldest") {
+        return a.updated.localeCompare(b.updated);
+      }
+
+      return b.updated.localeCompare(a.updated);
+    });
   }, [stories, filters]);
-  const totals = stories.reduce(
-    (result, story) => ({
-      ...result,
-      [story.status]: (result[story.status] ?? 0) + 1,
-    }),
-    { Published: 32, Draft: 12, Archived: 4 },
+
+  // Pagination
+  const itemsPerPage = 8;
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredStories.length / itemsPerPage),
   );
-  const totalPages = Math.max(1, Math.ceil(48 / 8));
+
+  const paginatedStories = filteredStories.slice(
+    (page - 1) * itemsPerPage,
+    page * itemsPerPage,
+  );
+
+  // Stories statistics
+  const totals = stories.reduce(
+    (result, story) => {
+      result[story.status] = (result[story.status] || 0) + 1;
+      return result;
+    },
+    {
+      Published: 0,
+      Draft: 0,
+      Archived: 0,
+    },
+  );
+
+  const publishStory = async (id) => {
+    const story = stories.find((item) => item.id === id);
+
+    if (!story || story.status === "Published") return;
+
+    try {
+      setActionError("");
+
+      await updateStory(id, {
+        ...story,
+        status: "Published",
+      });
+    } catch (err) {
+      setActionError(err.response?.data?.message || "Failed to publish story");
+    }
+  };
+
+  // Change filters
   const changeFilter = (name, value) => {
-    setFilters((current) => ({ ...current, [name]: value }));
+    setFilters((current) => ({
+      ...current,
+      [name]: value,
+    }));
+
     setPage(1);
   };
-  const editStory = (id) =>
-    setDraft({ ...stories.find((story) => story.id === id), isNew: false });
-  const saveStory = () => {
-    if (!draft.title.trim() || !draft.place.trim()) return;
-    if (draft.isNew)
-      setStories((current) => [
-        { ...draft, id: Date.now(), isNew: undefined },
-        ...current,
-      ]);
-    else
-      setStories((current) =>
-        current.map((story) =>
-          story.id === draft.id
-            ? { ...draft, version: story.version + 1, isNew: undefined }
-            : story,
-        ),
+
+  // Open create modal
+  const openAddModal = () => {
+    setActionError("");
+    setDraft({ ...emptyStory });
+  };
+
+  // Open edit modal
+  const editStory = (id) => {
+    const story = stories.find((item) => item.id === id);
+
+    if (!story) return;
+
+    setActionError("");
+
+    setDraft({
+      ...story,
+      isNew: false,
+    });
+  };
+
+  // Update draft fields
+  const handleDraftChange = (name, value) => {
+    setDraft((current) => ({
+      ...current,
+      [name]: value,
+    }));
+  };
+
+  // Save story
+  const saveStory = async () => {
+    if (!draft?.title.trim() || !draft?.place.trim()) {
+      return;
+    }
+
+    try {
+      setActionError("");
+
+      if (draft.isNew) {
+        await addStory(draft);
+      } else {
+        await updateStory(draft.id, draft);
+      }
+
+      setDraft(null);
+    } catch (err) {
+      setActionError(
+        err.response?.data?.message || err.message || "Failed to save story",
       );
-    setDraft(null);
+    }
   };
-  const archiveStory = (id) =>
-    setStories((current) =>
-      current.map((story) =>
-        story.id === id
-          ? {
-              ...story,
-              status: story.status === "Archived" ? "Draft" : "Archived",
-            }
-          : story,
-      ),
+
+  // Archive / Unarchive story
+  const archiveStory = async (id) => {
+    const story = stories.find((item) => item.id === id);
+
+    if (!story) return;
+
+    try {
+      setActionError("");
+
+      await updateStory(id, {
+        ...story,
+        status: story.status === "Archived" ? "Draft" : "Archived",
+      });
+    } catch (err) {
+      setActionError(
+        err.response?.data?.message || err.message || "Failed to update story",
+      );
+    }
+  };
+
+  // Delete story
+  const handleDeleteStory = async (id) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this story?",
     );
-  const deleteStory = (id) => {
-    if (window.confirm("Delete this story from the local prototype?"))
-      setStories((current) => current.filter((story) => story.id !== id));
+
+    if (!confirmed) return;
+
+    try {
+      setActionError("");
+
+      await deleteStory(id);
+    } catch (err) {
+      setActionError(
+        err.response?.data?.message || err.message || "Failed to delete story",
+      );
+    }
   };
+
+  // Close modal
+  const closeModal = () => {
+    setDraft(null);
+    setActionError("");
+  };
+
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <div className="mx-auto w-full max-w-[1440px] px-4 py-7 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-360 px-4 py-7 sm:px-6 lg:px-8">
         <p className="mb-6 font-body text-xs text-muted-foreground">
           Admin / Stories
         </p>
+
         <AdminStoriesHeader
-          totalStories={48}
-          onAddStory={() => setDraft({ ...emptyStory })}
+          totalStories={stories.length}
+          onAddStory={openAddModal}
         />
+
         <StoriesFilters filters={filters} onChange={changeFilter} />
+
         <p className="mt-5 font-body text-xs leading-5 text-muted-foreground">
-          Showing 1–{filteredStories.length} of 48 stories · Sample data. Drafts
-          are not visible on the public site.
+          Showing{" "}
+          {filteredStories.length === 0 ? 0 : (page - 1) * itemsPerPage + 1}–
+          {Math.min(page * itemsPerPage, filteredStories.length)} of{" "}
+          {filteredStories.length} stories. Drafts are not visible on the public
+          site.
         </p>
-        <StoriesTable
-          stories={filteredStories.slice(0, 8)}
-          onEdit={editStory}
-          onArchive={archiveStory}
-          onDelete={deleteStory}
-        />
-        <StoriesPagination
-          page={page}
-          totalPages={totalPages}
-          onChange={setPage}
-          totals={totals}
-        />
+
+        {/* Loading */}
+        {loading && (
+          <p className="py-8 text-center text-sm text-muted-foreground">
+            Loading stories...
+          </p>
+        )}
+
+        {/* Fetch Error */}
+        {error && <p className="py-4 text-sm text-red-500">{error}</p>}
+
+        {/* Action Error */}
+        {actionError && (
+          <p className="py-4 text-sm text-red-500">{actionError}</p>
+        )}
+
+        {/* Stories Table */}
+        {!loading && !error && (
+          <>
+            <StoriesTable
+              stories={paginatedStories}
+              onEdit={editStory}
+              onArchive={archiveStory}
+              onDelete={handleDeleteStory}
+              onPublish={publishStory}
+            />
+
+            <StoriesPagination
+              page={page}
+              totalPages={totalPages}
+              onChange={setPage}
+              totals={totals}
+            />
+          </>
+        )}
+
         <footer className="mt-10 border-t border-border py-5 font-body text-[0.65rem] text-muted-foreground">
-          KEMETRA · Curatorial workspace · Local interactive prototype. Connect
-          actions to the project API before production.
+          KEMETRA · Curatorial workspace
         </footer>
       </div>
+
+      {/* Story Editor Modal */}
       <StoryEditorModal
         story={draft}
-        onChange={(name, value) =>
-          setDraft((current) => ({ ...current, [name]: value }))
-        }
+        onChange={handleDraftChange}
         onSave={saveStory}
-        onClose={() => setDraft(null)}
+        onClose={closeModal}
       />
     </main>
   );
 };
+
 export default Stories;
