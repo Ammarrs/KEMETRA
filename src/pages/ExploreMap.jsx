@@ -1,23 +1,56 @@
+﻿
 import { useMemo, useState, useEffect } from "react"
 
-import localPlaces from "../data/places"
-import { getPlaces } from "../services/api"
 import { useAuth } from "../context/Authentication/authContext"
 import { recordVisit } from "../services/profileApi"
+import { getMapPlaces } from "../services/api"
 
 import ExploreHeader from "../components/explore/ExploreHeader"
 import ExploreFilters from "../components/explore/ExploreFilters"
 import EgyptMap from "../components/explore/EgyptMap"
 import PlaceDetails from "../components/explore/PlaceDetails"
 
-const API_URL = (
-  import.meta.env.VITE_API_BASE_URL ||
-  import.meta.env.VITE_API_URL ||
-  "http://localhost:3000/api/v1"
-).replace(/\/+$/, "")
-
 const normalizeName = (name) =>
   (name || "").trim().toLowerCase()
+
+const placeMetadata = {
+  "giza-pyramids": {
+    mapId: 1,
+    region: "lower",
+    type: "Pyramid",
+    typeFilter: "pyramid",
+  },
+  "karnak-temple": {
+    mapId: 2,
+    region: "upper",
+    type: "Temple",
+    typeFilter: "temple",
+  },
+  "philae-temple": {
+    mapId: 5,
+    region: "upper",
+    type: "Temple",
+    typeFilter: "temple",
+  },
+  "saints-sergius-and-bacchus": {
+    mapId: 6,
+    region: "lower",
+    type: "Church",
+    typeFilter: "church",
+  },
+  "sultan-hassan": {
+    mapId: 7,
+    region: "lower",
+    type: "Mosque",
+    typeFilter: "mosque",
+  },
+  "the-hanging-church": {
+    mapId: 8,
+    region: "lower",
+    type: "Church",
+    typeFilter: "church",
+  },
+}
 
 function ExploreMap() {
   const { token } = useAuth()
@@ -28,7 +61,6 @@ function ExploreMap() {
   const [selectedEra, setSelectedEra] = useState("all")
   const [selectedType, setSelectedType] = useState("all")
   const [selectedRegion, setSelectedRegion] = useState("all")
-  const [temples, setTemples] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
 
@@ -40,42 +72,36 @@ function ExploreMap() {
         setLoading(true)
         setError("")
 
-        const data = await getPlaces()
+        const data = await getMapPlaces()
 
         const formattedPlaces = data.map((place) => {
-          const local = localPlaces.find(
-            (item) =>
-              normalizeName(item.name) === normalizeName(place.name)
-          )
+          const metadata = placeMetadata[place.slug] || {}
+          const era = place.era || place.period || "Not specified"
+          const eraText = era.toLowerCase()
 
-          const location = place.region || ""
-          const era = place.era || ""
-          const regionText = location.toLowerCase()
+          const eraFilter = /coptic/.test(eraText)
+            ? "coptic"
+            : /mamluk|islamic|ottoman/.test(eraText)
+              ? "islamic"
+              : /kingdom|pharaonic|greco|ancient|dynasty/.test(eraText)
+                ? "ancient"
+                : eraText
 
           return {
-            id: place.id,
-            mapId: local?.id,
+            id: place._id,
+            templeId: place._id,
+            mapId: metadata.mapId,
+            slug: place.slug,
             name: place.name,
-            image: place.image,
-            alt: place.alt || place.name,
-            location,
-            era: era
-              ? era.charAt(0).toUpperCase() + era.slice(1)
-              : "Not specified",
-            eraFilter: ["pharaonic", "greco-roman"].includes(era)
-              ? "ancient"
-              : era,
-            region: regionText.includes("upper")
-              ? "upper"
-              : regionText.includes("lower")
-                ? "lower"
-                : local?.region || "",
-            type: place.type || local?.type || "Not specified",
-            typeFilter: local?.typeFilter || "",
-            description:
-              place.description ||
-              local?.description ||
-              "Discover this historical site in Egypt.",
+            image: place.thumbnail?.image_url || "",
+            alt: place.name,
+            location: place.location || "Egypt",
+            era,
+            eraFilter,
+            region: metadata.region || "",
+            type: metadata.type || "Not specified",
+            typeFilter: metadata.typeFilter || "",
+            description: place.description || "",
           }
         })
 
@@ -86,6 +112,7 @@ function ExploreMap() {
       } catch (err) {
         if (active) {
           setError("Unable to load historical places.")
+          console.error(err)
         }
       } finally {
         if (active) setLoading(false)
@@ -99,86 +126,39 @@ function ExploreMap() {
     }
   }, [])
 
-  useEffect(() => {
-    const controller = new AbortController()
-
-    async function loadTemples() {
-      try {
-        const response = await fetch(`${API_URL}/temples`, {
-          signal: controller.signal,
-        })
-
-        const result = await response.json()
-
-        if (!response.ok) {
-          throw new Error("Unable to load temples")
-        }
-
-        if (!controller.signal.aborted) {
-          setTemples(
-            (result.data || []).filter(
-              (temple) => temple.isPublished === true
-            )
-          )
-        }
-      } catch (err) {
-        if (!controller.signal.aborted) {
-          console.error("Failed to load temples:", err)
-        }
-      }
-    }
-
-    loadTemples()
-
-    return () => controller.abort()
-  }, [])
-
   const handleSelectPlace = async (place) => {
     if (!place) return
 
     setSelectedPlace(place)
 
-    if (!token || !place.name) return
-
-    const matches = temples.filter(
-      (temple) =>
-        normalizeName(temple.name) === normalizeName(place.name)
-    )
-
-    if (matches.length !== 1) return
+    if (!token || !place.templeId) return
 
     try {
-      await recordVisit(token, matches[0]._id)
+      await recordVisit(token, place.templeId)
     } catch (err) {
       console.error("Failed to record visit:", err)
     }
   }
 
   const filteredPlaces = useMemo(() => {
-    return places.filter((place) => {
-      return (
-        normalizeName(place.name).includes(normalizeName(search)) &&
-        (selectedEra === "all" || place.eraFilter === selectedEra) &&
-        (selectedType === "all" || place.typeFilter === selectedType) &&
-        (selectedRegion === "all" || place.region === selectedRegion)
-      )
-    })
+    return places.filter((place) =>
+      normalizeName(place.name).includes(normalizeName(search)) &&
+      (selectedEra === "all" || place.eraFilter === selectedEra) &&
+      (selectedType === "all" || place.typeFilter === selectedType) &&
+      (selectedRegion === "all" || place.region === selectedRegion)
+    )
   }, [places, search, selectedEra, selectedType, selectedRegion])
 
   useEffect(() => {
-    if (
-      !filteredPlaces.some(
-        (place) => place.id === selectedPlace?.id
-      )
-    ) {
+    if (!filteredPlaces.some((place) => place.id === selectedPlace?.id)) {
       setSelectedPlace(filteredPlaces[0] || null)
     }
   }, [filteredPlaces, selectedPlace])
 
   const currentPlace =
-    filteredPlaces.find(
-      (place) => place.id === selectedPlace?.id
-    ) || filteredPlaces[0] || null
+    filteredPlaces.find((place) => place.id === selectedPlace?.id) ||
+    filteredPlaces[0] ||
+    null
 
   return (
     <main className="box-border min-h-screen bg-background px-[32px] py-[22px] font-body text-foreground max-[850px]:px-[18px]">
@@ -237,3 +217,4 @@ function ExploreMap() {
 }
 
 export default ExploreMap
+
