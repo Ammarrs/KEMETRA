@@ -13,7 +13,7 @@ function Header() {
   let [sound, setSound] = useState(true);
   // let [isLoggedin, setIsLoggedin] = useState(true);
   const { connected, userLoading, isAdmin, user } = useAuth();
-  const userName = (user.name)
+  // const userName = (user.name)
 
   const getInitials = (name) => {
   return name
@@ -25,7 +25,7 @@ function Header() {
     .join("");
 };
 
-const nameInitials = getInitials(userName);
+// const nameInitials = getInitials(userName);
 
 
   const links = [
@@ -81,7 +81,7 @@ const nameInitials = getInitials(userName);
             <div className="flex gap-5 items-center">
               <Link to="/profile">
                 <div className="profile text-center border border-primary rounded-full p-2">
-                  <span className="text-primary">nameInitials</span>
+                  <span className="text-primary">{"AM"}</span>
                 </div>
               </Link>
               <LogoutButton />
