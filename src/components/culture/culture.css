@@ -1,0 +1,111 @@
+.culture-page {
+  min-width: 0;
+  overflow-wrap: break-word;
+  --culture-header-height: 87px;
+}
+
+.culture-page[dir="rtl"] {
+  font-family: Tahoma, Arial, sans-serif;
+  line-height: 1.7;
+}
+
+.culture-page[dir="rtl"] :is(h1, h2, h3, h4, button, input, select) {
+  font-family: inherit;
+  letter-spacing: normal;
+}
+
+.culture-page[dir="rtl"] :is(h1, h2, h3) {
+  line-height: 1.55;
+}
+
+.culture-page[dir="rtl"] h1 span {
+  font-style: normal;
+}
+
+.culture-page :is(button, a, input, select):focus-visible {
+  outline: 2px solid var(--color-gold, #c69c4d);
+  outline-offset: 3px;
+}
+
+.culture-page :is(button, a) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.culture-page button:not(:disabled) {
+  cursor: pointer;
+}
+
+.culture-page button:disabled {
+  cursor: not-allowed;
+}
+
+.culture-page button:active:not(:disabled) {
+  opacity: .8;
+}
+
+.culture-page .culture-nav {
+  top: var(--culture-header-height);
+}
+
+.culture-nav-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #c69c4d transparent;
+  overscroll-behavior-inline: contain;
+}
+
+.culture-page :is(select, input) {
+  max-width: 100%;
+}
+
+.culture-page select {
+  text-overflow: ellipsis;
+}
+
+.culture-page section[id] {
+  scroll-margin-top: calc(var(--culture-header-height) + 70px);
+}
+
+.culture-page .culture-glyph {
+  font-family: 'Noto Sans Egyptian Hieroglyphs', 'Segoe UI Symbol', sans-serif;
+}
+
+.culture-page dialog {
+  max-width: min(620px, calc(100vw - 32px));
+  max-height: min(85dvh, 760px);
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 639px) {
+  .culture-page section:not(:first-child) {
+    padding-block: 3rem;
+  }
+  .culture-page .culture-nav-scroll a {
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .culture-page *, .culture-page *::before, .culture-page *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.culture-preview-footer[dir="rtl"], .culture-preview-footer[dir="rtl"] h2 {
+  font-family: Tahoma, Arial, sans-serif;
+  letter-spacing: normal;
+}
+
+.culture-page[dir="rtl"] dialog {
+  font-family: Tahoma, Arial, sans-serif;
+}
+
+.culture-preview-footer {
+  overflow-wrap: break-word;
+}
+
+.culture-preview-footer a:focus-visible {
+  outline: 2px solid #c69c4d;
+  outline-offset: 4px;
+}

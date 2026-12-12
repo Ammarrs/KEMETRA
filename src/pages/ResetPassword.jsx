@@ -1,20 +1,41 @@
-
 import { useState } from "react"
+import { Navigate } from "react-router-dom"
+import { useAuth } from "../context/Authentication/authContext"
 import karnakImage from "../images/karnak-temple.jpg"
 
 function ResetPassword() {
+  const { email } = useAuth()
+
+  const [code, setCode] = useState("")
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [error, setError] = useState("")
+  const [success, setSuccess] = useState("")
+  const [loading, setLoading] = useState(false)
 
-  const handleSubmit = (e) => {
+  if (!email?.trim()) {
+    return <Navigate to="/forgot-password" replace />
+  }
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setError("")
+    setSuccess("")
+
+    if (!/^\d{6}$/.test(code.trim())) {
+      setError("Please enter a valid 6-digit verification code.")
+      return
+    }
 
     if (password.length < 12) {
       setError("Password must be at least 12 characters long.")
+      return
+    }
+
+    if (new TextEncoder().encode(password).length > 72) {
+      setError("Password must not exceed 72 bytes.")
       return
     }
 
@@ -23,7 +44,44 @@ function ResetPassword() {
       return
     }
 
-    setError("Password validated. Backend connection is required to save it.")
+    try {
+      setLoading(true)
+
+      const response = await fetch(
+        `${(import.meta.env.VITE_API_URL || "http://localhost:3000/api/v1").replace(/\/+$/, "")}/auth/reset_password`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email: email.trim(),
+            code: code.trim(),
+            password,
+          }),
+        }
+      )
+
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(
+          result.message || "Unable to reset password."
+        )
+      }
+
+      setSuccess("Your password has been reset successfully!")
+      setCode("")
+      setPassword("")
+      setConfirmPassword("")
+
+    } catch (err) {
+      setError(
+        err.message || "Something went wrong. Please try again."
+      )
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -59,10 +117,7 @@ function ResetPassword() {
                 <span className="text-[10px] text-white/80">
                   The columns of Karnak · Luxor
                 </span>
-
-                <span className="text-[#D4A62A]">
-                  ●
-                </span>
+                <span className="text-[#D4A62A]">●</span>
               </div>
             </div>
           </div>
@@ -78,10 +133,39 @@ function ResetPassword() {
             </h1>
 
             <p className="mb-8 text-sm leading-relaxed text-[#625B50]">
-              Choose a new password to protect your KEMETRA account.
+              Enter the verification code sent to your email
+              and choose a new password to protect your KEMETRA account.
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-5">
+
+              {/* Verification Code */}
+              <div>
+                <label
+                  htmlFor="verification-code"
+                  className="mb-2 block text-sm font-semibold"
+                >
+                  Verification Code
+                </label>
+
+                <input
+                  id="verification-code"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                  placeholder="Enter your verification code"
+                  autoComplete="one-time-code"
+                  required
+                  className="w-full rounded-md border border-[#D8D0C3] bg-white px-4 py-3 text-sm outline-none focus:border-[#B28A38]"
+                />
+
+                <p className="mt-2 text-xs text-[#817A70]">
+                  Enter the 6-digit code sent to your email.
+                </p>
+              </div>
+
               {/* New Password */}
               <div>
                 <label
@@ -148,28 +232,34 @@ function ResetPassword() {
                 </div>
               </div>
 
-              {/* Validation Message */}
+              {/* Messages */}
               {error && (
-                <p role="status" className="text-sm text-[#A05242]">
+                <p role="alert" className="text-sm text-[#A05242]">
                   {error}
+                </p>
+              )}
+
+              {success && (
+                <p role="status" className="text-sm text-green-700">
+                  {success}
                 </p>
               )}
 
               {/* Save Button */}
               <button
                 type="submit"
-                className="w-full rounded-md bg-[#B28A38] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#96712D]"
+                disabled={loading}
+                className="w-full rounded-md bg-[#B28A38] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#96712D] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Save New Password
+                {loading ? "Saving..." : "Save New Password"}
               </button>
             </form>
 
-            {/* Request New Reset Link */}
             <a
               href="/forgot-password"
               className="mt-5 flex w-full items-center justify-center rounded-md border border-[#C5A04A] bg-transparent px-6 py-3.5 text-sm font-semibold text-[#111827] transition hover:bg-[#F1EBDD]"
             >
-              Request a New Reset Link
+              Request a New Verification Code
             </a>
           </div>
         </section>
@@ -182,8 +272,8 @@ function ResetPassword() {
 
           <p className="mt-3 text-sm leading-relaxed text-[#625B50]">
             Use a unique password you haven't used elsewhere.
-            If your reset link has expired or was already used,
-            request a new link from Forgot Password.
+            If your verification code has expired or was already used,
+            request a new code from Forgot Password.
           </p>
         </section>
       </div>

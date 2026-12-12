@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import {
   FaUser,
@@ -10,25 +9,82 @@ import {
   FaTimes,
 } from "react-icons/fa";
 
-export default function AccountDetails() {
-  const [isEditing, setIsEditing] = useState(false);
+import { useProfile } from "../../context/Profile/profileContext";
 
-  const [user, setUser] = useState({
-    fullName: "Your Name",
-    email: "explorer@example.com",
-    location: "Cairo, Egypt",
-    memberSince: "November 2026",
+export default function AccountDetails() {
+  const { profile, loading, error, updateProfile } = useProfile();
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+
+  const [formData, setFormData] = useState({
+    fullName: "",
+    email: "",
+    location: "",
   });
 
-  const [formData, setFormData] = useState(user);
+  const user = {
+    fullName: profile?.fullName || "",
+    email: profile?.email || "",
+    location: profile?.location || "",
+    memberSince: profile?.memberSince
+      ? new Date(profile.memberSince).toLocaleDateString("en-US", {
+          month: "long",
+          year: "numeric",
+        })
+      : "",
+  };
 
-  const handleSave = () => {
-    setUser(formData);
-    setIsEditing(false);
+  const handleEdit = () => {
+    setFormData({
+      fullName: user.fullName,
+      email: user.email,
+      location: user.location,
+    });
+
+    setSaveError("");
+    setIsEditing(true);
+  };
+
+  const handleSave = async () => {
+    setSaveError("");
+
+    if (!formData.fullName.trim()) {
+      setSaveError("Full name is required.");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      setSaveError("Please enter a valid email address.");
+      return;
+    }
+
+    setIsSaving(true);
+
+    try {
+      await updateProfile({
+        fullName: formData.fullName.trim(),
+        email: formData.email.trim(),
+        location: formData.location.trim(),
+      });
+
+      setIsEditing(false);
+    } catch (err) {
+      setSaveError(err.message);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleCancel = () => {
-    setFormData(user);
+    setFormData({
+      fullName: user.fullName,
+      email: user.email,
+      location: user.location,
+    });
+
+    setSaveError("");
     setIsEditing(false);
   };
 
@@ -72,11 +128,9 @@ export default function AccountDetails() {
         {!isEditing ? (
           <button
             type="button"
-            onClick={() => {
-              setFormData({ ...user });
-              setIsEditing(true);
-            }}
-            className="flex items-center justify-center gap-2 rounded-lg bg-[#A67C45] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#8B6638]"
+            onClick={handleEdit}
+            disabled={loading || !profile}
+            className="flex items-center justify-center gap-2 rounded-lg bg-[#A67C45] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#8B6638] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <FaEdit />
             Edit Profile
@@ -86,16 +140,18 @@ export default function AccountDetails() {
             <button
               type="button"
               onClick={handleSave}
-              className="flex items-center gap-2 rounded-lg bg-[#A67C45] px-4 py-2 text-sm text-white hover:bg-[#8B6638]"
+              disabled={isSaving}
+              className="flex items-center gap-2 rounded-lg bg-[#A67C45] px-4 py-2 text-sm text-white hover:bg-[#8B6638] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <FaSave />
-              Save
+              {isSaving ? "Saving..." : "Save"}
             </button>
 
             <button
               type="button"
               onClick={handleCancel}
-              className="flex items-center gap-2 rounded-lg border border-[#E8DDCB] px-4 py-2 text-sm text-[#493722] hover:bg-[#FAF7F0]"
+              disabled={isSaving}
+              className="flex items-center gap-2 rounded-lg border border-[#E8DDCB] px-4 py-2 text-sm text-[#493722] hover:bg-[#FAF7F0] disabled:opacity-50"
             >
               <FaTimes />
               Cancel
@@ -103,6 +159,29 @@ export default function AccountDetails() {
           </div>
         )}
       </div>
+
+      {/* Loading */}
+      {loading && (
+        <p className="mt-5 text-sm text-[#806D55]">
+          Loading profile...
+        </p>
+      )}
+
+      {/* Error */}
+      {(saveError || (error && !profile)) && (
+        <p
+          role="alert"
+          className="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-600"
+        >
+          {saveError || error}
+        </p>
+      )}
+
+      {!loading && !profile && !error && (
+        <p className="mt-5 text-sm text-[#806D55]">
+          Please log in to view your account details.
+        </p>
+      )}
 
       {/* Account Information */}
       <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -124,6 +203,7 @@ export default function AccountDetails() {
                   <input
                     type={field.key === "email" ? "email" : "text"}
                     value={formData[field.key]}
+                    disabled={isSaving}
                     onFocus={(event) => event.target.select()}
                     onChange={(event) =>
                       setFormData({
@@ -135,7 +215,7 @@ export default function AccountDetails() {
                   />
                 ) : (
                   <p className="break-words font-semibold text-[#493722]">
-                    {user[field.key]}
+                    {user[field.key] || "—"}
                   </p>
                 )}
               </div>

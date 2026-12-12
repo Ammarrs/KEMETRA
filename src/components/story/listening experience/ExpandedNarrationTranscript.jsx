@@ -1,5 +1,6 @@
-import { FiChevronUp } from "react-icons/fi";
 
+import { FiChevronUp } from "react-icons/fi";
+import { useStory } from "../../../context/story/StoryContext";
 const transcript = [
   {
     time: "00:00",
@@ -22,16 +23,17 @@ const transcript = [
 ];
 
 const ExpandedNarrationTranscript = () => {
+  const { story } = useStory();
+
   return (
     <section className="bg-background py-12 lg:py-16">
       <div className="mx-auto w-[90%] rounded-lg border border-foreground/10 bg-surface p-5 sm:p-7 lg:p-7.5">
         {/* Header */}
         <header>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-            {/* Title */}
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-foreground">
-                Read along · English
+                Read along · {story?.story_language || "Language unavailable"}
               </p>
 
               <h2 className="mt-2 font-display text-[28px] font-bold leading-tight text-foreground">
@@ -44,7 +46,6 @@ const ExpandedNarrationTranscript = () => {
               </p>
             </div>
 
-            {/* Expanded Label */}
             <div className="flex items-center gap-2 text-[11px] text-muted-foreground sm:pt-2">
               <span>Transcript expanded</span>
               <FiChevronUp size={14} className="text-primary" />
@@ -61,12 +62,10 @@ const ExpandedNarrationTranscript = () => {
               key={item.time}
               className="grid grid-cols-1 gap-2 sm:grid-cols-[75px_minmax(0,1fr)] sm:gap-5"
             >
-              {/* Timestamp */}
               <time className="pt-0.5 font-body text-[12px] tabular-nums text-teal">
                 {item.time}
               </time>
 
-              {/* Transcript Content */}
               <div>
                 <h3 className="mb-2 font-body text-[12px] font-bold leading-relaxed text-foreground">
                   {item.title}

@@ -5,11 +5,13 @@ import SelectControl from './SelectControl';
 import Toggle from './Toggle';
 import { useState } from 'react';
 import { FiShield } from 'react-icons/fi';
+import { useSettings } from '../../context/Settings/SettingsContext';
 const PrivacySettings = () => {
-  const [profileVisibility, setProfileVisibility] = useState("private");
-  const [analytics, setAnalytics] = useState(false);
-  const [personalization, setPersonalization] = useState(true);
-
+  const {
+    profileVisibility, setProfileVisibility,
+    analytics, setAnalytics,
+    personalization, setPersonalization,
+  } = useSettings();
   return (
     <SettingsCard
       title="Privacy"
@@ -67,7 +69,7 @@ const PrivacySettings = () => {
         <button
           type="button"
           onClick={() =>
-            window.alert("Connect this action to your app's browsing-history storage.")
+            window.alert(".........")
           }
           className="mt-3 rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold hover:border-primary"
         >

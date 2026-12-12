@@ -1,19 +1,82 @@
-
 import { useMemo, useState, useEffect } from "react"
 
 import places from "../data/places"
+import { useAuth } from "../context/Authentication/authContext"
+import { recordVisit } from "../services/profileApi"
 
 import ExploreHeader from "../components/explore/ExploreHeader"
 import ExploreFilters from "../components/explore/ExploreFilters"
 import EgyptMap from "../components/explore/EgyptMap"
 import PlaceDetails from "../components/explore/PlaceDetails"
 
+const API_URL = (
+  import.meta.env.VITE_API_URL ||
+  "http://localhost:3000/api/v1"
+).replace(/\/+$/, "")
+
 function ExploreMap() {
+  const { token } = useAuth()
+
   const [selectedPlace, setSelectedPlace] = useState(places[0])
   const [search, setSearch] = useState("")
   const [selectedEra, setSelectedEra] = useState("all")
   const [selectedType, setSelectedType] = useState("all")
   const [selectedRegion, setSelectedRegion] = useState("all")
+  const [temples, setTemples] = useState([])
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadTemples() {
+      try {
+        const response = await fetch(`${API_URL}/temples`, {
+          signal: controller.signal,
+        })
+
+        const result = await response.json()
+
+        if (!response.ok) {
+          throw new Error("Unable to load temples")
+        }
+
+        if (!controller.signal.aborted) {
+          setTemples(
+            (result.data || []).filter(
+              (temple) => temple.isPublished === true
+            )
+          )
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.error("Failed to load temples:", error)
+        }
+      }
+    }
+
+    loadTemples()
+
+    return () => controller.abort()
+  }, [])
+
+  const handleSelectPlace = async (place) => {
+    setSelectedPlace(place)
+
+    if (!token || !place?.name) return
+
+    const matches = temples.filter(
+      (temple) =>
+        temple.name?.trim().toLowerCase() ===
+        place.name.trim().toLowerCase()
+    )
+
+    if (matches.length !== 1) return
+
+    try {
+      await recordVisit(token, matches[0]._id)
+    } catch (error) {
+      console.error("Failed to record visit:", error)
+    }
+  }
 
   const filteredPlaces = useMemo(() => {
     return places.filter((place) => {
@@ -60,14 +123,14 @@ function ExploreMap() {
           <EgyptMap
             places={places}
             selectedPlace={selectedPlace}
-            onSelectPlace={setSelectedPlace}
+            onSelectPlace={handleSelectPlace}
           />
         </div>
 
         <PlaceDetails
           places={filteredPlaces}
           selectedPlace={selectedPlace}
-          onSelectPlace={setSelectedPlace}
+          onSelectPlace={handleSelectPlace}
         />
 
       </section>
