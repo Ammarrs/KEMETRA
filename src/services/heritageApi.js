@@ -7,6 +7,8 @@ const api = axios.create({
   timeout: 15000,
 });
 
+const IsAdmin = user?.role?.toLowerCase() === "admin";
+
 export const getTimeline = async () => (await api.get("/timeline")).data.data;
 export const getPlaces = async () => (await api.get("/places")).data.data;
 
@@ -17,7 +19,7 @@ export const setAdminToken = (token) => {
   adminToken = token || "";
 };
 const adminConfig = () => {
-  if (user?.role?.toLowerCase() === "admin")
+  if (!IsAdmin)
     throw new Error(
       "Admin login required. Connect the login flow before editing.",
     );
