@@ -2,7 +2,7 @@ import React, { useContext } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/Authentication/authContext";
 
-function LoginButton() {
+function LogoutButton() {
   const { logout } = useAuth();
   return (
     <Link to="/login">
