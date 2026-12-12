@@ -42,7 +42,7 @@ export function AuthProvider({ children }) {
       setLoggingIn(true);
       setUserError("");
 
-      const response = await fetch(`${BASE}/auth/login`, {
+      const response = await fetch(`${BASE}/api/v1/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -85,7 +85,7 @@ export function AuthProvider({ children }) {
     }
 
     try {
-      const response = await fetch(`${BASE}/auth/me`, {
+      const response = await fetch(`${BASE}/api/v1/auth/me`, {
         headers: { Authorization: `Bearer ${savedToken}` },
       });
 
@@ -123,7 +123,7 @@ export function AuthProvider({ children }) {
     try {
       setSavingProfile(true);
 
-      const response = await fetch(`${BASE}/auth/me`, {
+      const response = await fetch(`${BASE}/api/v1/auth/me`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
@@ -160,7 +160,7 @@ export function AuthProvider({ children }) {
       setSendingCode(true);
       setUserError("");
 
-      const response = await fetch(`${BASE}/auth/forgot_password`, {
+      const response = await fetch(`${BASE}/api/v1/auth/forgot_password`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
