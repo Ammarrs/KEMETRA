@@ -2,7 +2,7 @@ import StoryActions from "./StoryActions";
 import StoryMobileCard from "./StoryMobileCard";
 import StoryStatusBadge from "./StoryStatusBadge";
 
-const StoriesTable = ({ stories, onEdit, onArchive, onDelete }) => (
+const StoriesTable = ({ stories, onEdit, onArchive, onDelete, onPublish }) => (
   <section className="mt-6" aria-label="Stories catalog">
     <div className="space-y-3 md:hidden">
       {stories.map((story) => (
@@ -67,6 +67,7 @@ const StoriesTable = ({ stories, onEdit, onArchive, onDelete }) => (
                   onEdit={onEdit}
                   onArchive={onArchive}
                   onDelete={onDelete}
+                  onPublish={onPublish}
                 />
               </td>
             </tr>

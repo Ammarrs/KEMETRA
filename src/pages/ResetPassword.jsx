@@ -1,10 +1,11 @@
+
 import { useState } from "react"
-import { Navigate } from "react-router-dom"
-import { useAuth } from "../context/Authentication/authContext"
+import { Navigate, useLocation } from "react-router-dom"
 import karnakImage from "../images/karnak-temple.jpg"
 
 function ResetPassword() {
-  const { email } = useAuth()
+  const { state } = useLocation()
+  const email = state?.email
 
   const [code, setCode] = useState("")
   const [password, setPassword] = useState("")
@@ -21,6 +22,9 @@ function ResetPassword() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+
+    if (loading) return
+
     setError("")
     setSuccess("")
 
@@ -47,8 +51,14 @@ function ResetPassword() {
     try {
       setLoading(true)
 
+      const BASE = import.meta.env.VITE_API_BASE_URL
+
+      if (!BASE) {
+        throw new Error("API configuration is missing.")
+      }
+
       const response = await fetch(
-        `${(import.meta.env.VITE_API_URL || "http://localhost:3000/api/v1").replace(/\/+$/, "")}/auth/reset_password`,
+        `${BASE.replace(/\/+$/, "")}/auth/reset_password`,
         {
           method: "POST",
           headers: {
@@ -62,11 +72,11 @@ function ResetPassword() {
         }
       )
 
-      const result = await response.json()
+      const result = await response.json().catch(() => null)
 
       if (!response.ok) {
         throw new Error(
-          result.message || "Unable to reset password."
+          result?.message || "Unable to reset password."
         )
       }
 
@@ -77,7 +87,9 @@ function ResetPassword() {
 
     } catch (err) {
       setError(
-        err.message || "Something went wrong. Please try again."
+        err.message === "Failed to fetch"
+          ? "Can't reach the server"
+          : err.message || "Something went wrong. Please try again."
       )
     } finally {
       setLoading(false)

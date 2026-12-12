@@ -1,4 +1,4 @@
-
+﻿
 import {
   createContext,
   useContext,
@@ -22,7 +22,7 @@ export function StoryProvider({ children }) {
       setError(null);
 
       const response = await fetch(
-        `${BASE}/api/v1/stories/${id}`
+        `${BASE}/stories/${id}`
       );
 
       const result = await response.json();
