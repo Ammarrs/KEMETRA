@@ -20,8 +20,6 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/Authentication/authContext";
 
-const { user } = useAuth();
-
 const getInitials = (name) => {
   return name
     .trim()
@@ -32,14 +30,13 @@ const getInitials = (name) => {
     .join("");
 };
 
-
-
 function Profile({
   name = user.name,
   role = user.role,
   initials = getInitials(name),
   onNavigate,
 }) {
+  const { user } = useAuth();
   return (
     <Link
       to="/profile"
