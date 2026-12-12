@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { ArrowLink, CONTAINER, EraBadge, SectionTitle } from "./Shared";
@@ -29,7 +29,7 @@ export default function AncientPlaces() {
             <Link key={place.id} to="/explore-map" className="group block">
               <div className="h-[248px] overflow-hidden rounded">
                 <img
-                  src={place.image}
+                  src={place.image || undefined}
                   alt={place.alt}
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                 />

@@ -4,7 +4,6 @@ import { useStory } from "../../../context/story/StoryContext";
 
 const OriginBreadcrumb = () => {
   const { story } = useStory()
-  console.log(story);
 
   return (
     <div className='flex justify-between flex-col md:flex-row gap-4'>

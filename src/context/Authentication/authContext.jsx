@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+﻿import { createContext, useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { validateEmail, validatePassword } from "./authValidation";
@@ -36,6 +36,8 @@ export function AuthProvider({ children }) {
 
   const [sendingCode, setSendingCode] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
+
+  const isAdmin = user?.role === ("admin" || "Admin");
 
   const navigate = useNavigate();
 
@@ -82,7 +84,7 @@ export function AuthProvider({ children }) {
       setUserError(
         error.message === "Failed to fetch"
           ? "Can't reach the server"
-          : error.message
+          : error.message,
       );
 
       return false;
@@ -245,6 +247,7 @@ export function AuthProvider({ children }) {
     userError,
     setUserError,
     connected,
+    isAdmin,
     login,
     logout,
     forgotPassword,
@@ -275,3 +278,4 @@ export function AuthProvider({ children }) {
     </AuthContext.Provider>
   );
 }
+
