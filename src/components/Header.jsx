@@ -49,7 +49,7 @@ function Header() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-6 lg:flex">
+        {/* <div className="hidden items-center gap-6 lg:flex">
           <button
             type="button"
             onClick={() => setSound((v) => !v)}
@@ -63,7 +63,7 @@ function Header() {
             )}
             Ambient {sound ? "ON" : "OFF"}
           </button>
-        </div> 
+        </div>  */}
         <div className="login hidden lg:block">
           {connected ? (
             <div className="flex gap-5 items-center">
