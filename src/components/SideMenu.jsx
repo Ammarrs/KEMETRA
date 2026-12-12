@@ -4,6 +4,7 @@ import { CiMenuFries } from "react-icons/ci";
 import { IoClose } from "react-icons/io5";
 import { NavLink } from "react-router-dom";
 import Profile from "./Profile";
+import { useAuth } from "../context/Authentication/authContext";
 
 const links = [
   { id: 1, linkName: "Home", linkPath: "/", end: true },
@@ -15,6 +16,7 @@ const links = [
 
 function SideMenu() {
   const [isOpen, setIsOpen] = useState(false);
+  const {user} = useAuth()
 
   const close = () => setIsOpen(false);
 
