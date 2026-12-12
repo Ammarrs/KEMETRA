@@ -25,8 +25,6 @@ export function StoryProvider({ children }) {
     try {
       setLoading(true);
       setError(null);
-      console.log(id);
-      console.log(BASE);
 
       const response = await fetch(
         `${BASE}/stories/${id}`
