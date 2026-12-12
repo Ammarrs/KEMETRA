@@ -14,7 +14,7 @@ export function AdminOverviewProvider({ children }) {
       setLoading(true);
       setError(null);
 
-      const response = await api.get(`${BASE}/api/v1/admin/dashboard/overview`);
+      const response = await api.get(`/api/v1/admin/dashboard/overview`);
 
       setOverview(response.data.data);
     } catch (error) {
