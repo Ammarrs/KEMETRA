@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useState } from "react";
 import api from "../../services/api";
 
 const AdminStoriesContext = createContext(null);
+const BASE = import.meta.VITE_API_BASE_URL
 
 // Convert backend story fields into frontend fields
 const formatStory = (story) => ({
@@ -60,7 +61,7 @@ export function AdminStoriesProvider({ children }) {
       setLoading(true);
       setError(null);
 
-      const response = await api.get("/stories");
+      const response = await api.get(`${BASE}/stories`);
       // console.log("full response",  response.data)
 
       const formattedStories = response.data.data.allStories.map(formatStory);
