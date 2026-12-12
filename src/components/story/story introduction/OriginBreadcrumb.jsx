@@ -1,7 +1,11 @@
 import { FaArrowLeft } from "react-icons/fa6";
 import { Link } from 'react-router-dom';
+import { useStory } from "../../../context/story/StoryContext";
 
 const OriginBreadcrumb = () => {
+  const { story } = useStory()
+  console.log(story);
+
   return (
     <div className='flex justify-between flex-col md:flex-row gap-4'>
       <div className='flex gap-2.5 items-center'>
@@ -15,7 +19,7 @@ const OriginBreadcrumb = () => {
           <span className='font-bold'>Back to Explore Map</span>
         </Link>
         <span>/</span>
-        <p>Giza Pyramids</p>
+        <p>{story?.story_related_place}</p>
       </div>
       <span className='font-bold'>Stories from the landscape</span>
     </div>

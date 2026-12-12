@@ -1,108 +1,228 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { validateEmail, validatePassword, } from "./authValidation";
+import { validateEmail, validatePassword } from "./authValidation";
+const BASE = import.meta.env.VITE_API_BASE_URL;
 
-// Create Context
 const AuthContext = createContext(null);
-
-// Custom Hook
 export const useAuth = () => useContext(AuthContext);
 
-// Auth Provider
+const getStoredToken = () =>
+  localStorage.getItem("token") || sessionStorage.getItem("token");
+
+const clearToken = () => {
+  localStorage.removeItem("token");
+  sessionStorage.removeItem("token");
+};
+
 export function AuthProvider({ children }) {
-  // Authentication States
   const [user, setUser] = useState(null);
   const [userLoading, setUserLoading] = useState(true);
+  const [loggingIn, setLoggingIn] = useState(false);
   const [userError, setUserError] = useState("");
-
-  const [token, setToken] = useState(() => localStorage.getItem("token") || "");
-
   const [connected, setConnected] = useState(false);
 
-  // Form States
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState("");
-
   const [password, setPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
-
   const [rememberMe, setRememberMe] = useState(false);
 
-  // Navigation
+  const [sendingCode, setSendingCode] = useState(false);
+
+  const [savingProfile, setSavingProfile] = useState(false);
+
   const navigate = useNavigate();
+  const login = async (email, password, rememberMe) => {
+    if (loggingIn) return false;
 
-  // Login
-  const login = (userData, rememberMe) => {
-    // call back
+    try {
+      setLoggingIn(true);
+      setUserError("");
 
-    if (rememberMe) {
-      localStorage.setItem("token", token);
-      setToken(token || "");
-    }
+      const response = await fetch(`${BASE}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
 
-    if (connected) {
+      const result = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new Error(result?.message || "Login failed");
+      }
+
+      const { token, ...userData } = result.data;
+
+      clearToken();
+      (rememberMe ? localStorage : sessionStorage).setItem("token", token);
+
+      setUser(userData);
+      setConnected(true);
+      setPassword("");
       navigate("/");
+      return true;
+    } catch (error) {
+      setUserError(
+        error.message === "Failed to fetch"
+          ? "Can't reach the server"
+          : error.message
+      );
+      return false;
+    } finally {
+      setLoggingIn(false);
     }
   };
 
-  // Logout
+  const getUserAfterLogin = async () => {
+    const savedToken = getStoredToken();
+
+    if (!savedToken) {
+      setUserLoading(false);
+      return;
+    }
+
+    try {
+      const response = await fetch(`${BASE}/auth/me`, {
+        headers: { Authorization: `Bearer ${savedToken}` },
+      });
+
+      const result = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        const err = new Error(result?.message || "Authentication failed");
+        err.status = response.status;
+        throw err;
+      }
+
+      setUser(result.data);
+      setConnected(true);
+    } catch (error) {
+
+      if (error.status === 401) {
+        clearToken();
+        setUser(null);
+        setConnected(false);
+      }
+    } finally {
+      setUserLoading(false);
+    }
+  };
+
   const logout = () => {
-    localStorage.removeItem("token");
-    setToken("");
+    clearToken();
     setUser(null);
     setConnected(false);
     navigate("/login");
   };
 
-  // Get User After Login
-  const getUserAfterLogin = () => {
-    if (token) {
-      // call back
-    }
+  const updateProfile = async ({ name, email }) => {
+    if (savingProfile) return { success: false };
 
-    setUserLoading(false);
+    try {
+      setSavingProfile(true);
+
+      const response = await fetch(`${BASE}/auth/me`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${getStoredToken()}`,
+        },
+        body: JSON.stringify({ name, email }),
+      });
+
+      const result = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new Error(result?.message || "Failed to update profile");
+      }
+
+      setUser(result.data);
+      return { success: true };
+    } catch (error) {
+      return {
+        success: false,
+        message:
+          error.message === "Failed to fetch"
+            ? "Can't reach the server"
+            : error.message,
+      };
+    } finally {
+      setSavingProfile(false);
+    }
   };
 
-  // Check Authentication
+
+  const forgotPassword = async (email) => {
+    if (sendingCode) return { success: false };
+
+    try {
+      setSendingCode(true);
+      setUserError("");
+
+      const response = await fetch(`${BASE}/auth/forgot_password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+
+      const result = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new Error(result?.message || "Failed to send reset code");
+      }
+
+      return { success: true, message: result.message };
+    } catch (error) {
+      const message =
+        error.message === "Failed to fetch"
+          ? "Can't reach the server"
+          : error.message;
+      setUserError(message);
+      return { success: false, message };
+    } finally {
+      setSendingCode(false);
+    }
+  };
+
+
+
   useEffect(() => {
     getUserAfterLogin();
   }, []);
 
-  // Context Value
   const value = {
-    // Authentication
     user,
     setUser,
     userLoading,
+    loggingIn,
     userError,
     setUserError,
     connected,
     login,
     logout,
+    forgotPassword,
 
-    // Email
     email,
     setEmail,
     emailError,
     setEmailError,
     validateEmail,
 
-    // Password
     password,
     setPassword,
     passwordError,
     setPasswordError,
     validatePassword,
 
-    // Remember Me
     rememberMe,
     setRememberMe,
+    loggingIn,
+    sendingCode,
+
+    savingProfile,
+    updateProfile
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

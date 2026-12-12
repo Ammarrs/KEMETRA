@@ -1,10 +1,20 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Headphones } from "lucide-react";
 import { ArrowLink, CONTAINER, EraBadge, SectionTitle } from "./Shared";
-import { FEATURED_STORIES } from "../data/kemetraData";
+import { getStories } from "../services/api";
 
 export default function FeaturedStories() {
+  const [stories, setStories] = useState([]);
+
+  useEffect(() => {
+    getStories()
+      .then((data) => setStories(data))
+      .catch((error) => {
+        console.error("Failed to load stories:", error);
+      });
+  }, []);
+
   return (
     <section id="stories" className="scroll-mt-[88px] bg-background py-20">
       <div className={CONTAINER}>
@@ -15,7 +25,7 @@ export default function FeaturedStories() {
         />
 
         <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {FEATURED_STORIES.map((story) => (
+          {stories.map((story) => (
             <article
               key={story.id}
               className="group flex flex-col overflow-hidden rounded border border-divider bg-surface"
