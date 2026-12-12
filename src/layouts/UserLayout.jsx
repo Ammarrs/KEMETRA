@@ -38,7 +38,7 @@ function UserLayout() {
           {/* Auth & User Account Pages */}
           <Route path="/login" element={<Login />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/create-account" element={SignUp}/>
+          <Route path="/create-account" element={<SignUp/>}/>
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/reset-password" element={<ResetPassword />} />
