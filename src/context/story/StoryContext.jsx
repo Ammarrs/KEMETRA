@@ -1,4 +1,4 @@
-
+﻿
 import {
   createContext,
   useContext,
@@ -20,7 +20,6 @@ export function StoryProvider({ children }) {
     try {
       setLoading(true);
       setError(null);
-      console.log(`${BASE}/stories/${id}`);
 
       const response = await fetch(
         `${BASE}/api/v1/stories/${id}`
@@ -34,7 +33,7 @@ export function StoryProvider({ children }) {
 
       setStory(result.data);
     } catch (err) {
-      console.log(err.message);
+      console.log(err.mess);
 
       setError(err.message);
       setStory(null);

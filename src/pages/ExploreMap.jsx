@@ -1,8 +1,9 @@
+﻿
 import { useMemo, useState, useEffect } from "react"
 
-import places from "../data/places"
 import { useAuth } from "../context/Authentication/authContext"
 import { recordVisit } from "../services/profileApi"
+import { getMapPlaces } from "../services/api"
 
 import ExploreHeader from "../components/explore/ExploreHeader"
 import ExploreFilters from "../components/explore/ExploreFilters"
@@ -13,90 +14,155 @@ const API_URL = (
   import.meta.env.VITE_API_BASE_URL ||
   "http://localhost:3000/api/v1"
 ).replace(/\/+$/, "")
+const normalizeName = (name) =>
+  (name || "").trim().toLowerCase()
+
+const placeMetadata = {
+  "giza-pyramids": {
+    mapId: 1,
+    region: "lower",
+    type: "Pyramid",
+    typeFilter: "pyramid",
+  },
+  "karnak-temple": {
+    mapId: 2,
+    region: "upper",
+    type: "Temple",
+    typeFilter: "temple",
+  },
+  "philae-temple": {
+    mapId: 5,
+    region: "upper",
+    type: "Temple",
+    typeFilter: "temple",
+  },
+  "saints-sergius-and-bacchus": {
+    mapId: 6,
+    region: "lower",
+    type: "Church",
+    typeFilter: "church",
+  },
+  "sultan-hassan": {
+    mapId: 7,
+    region: "lower",
+    type: "Mosque",
+    typeFilter: "mosque",
+  },
+  "the-hanging-church": {
+    mapId: 8,
+    region: "lower",
+    type: "Church",
+    typeFilter: "church",
+  },
+}
 
 function ExploreMap() {
   const { token } = useAuth()
 
-  const [selectedPlace, setSelectedPlace] = useState(places[0])
+  const [places, setPlaces] = useState([])
+  const [selectedPlace, setSelectedPlace] = useState(null)
   const [search, setSearch] = useState("")
   const [selectedEra, setSelectedEra] = useState("all")
   const [selectedType, setSelectedType] = useState("all")
   const [selectedRegion, setSelectedRegion] = useState("all")
-  const [temples, setTemples] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState("")
 
   useEffect(() => {
-    const controller = new AbortController()
+    let active = true
 
-    async function loadTemples() {
+    async function loadPlaces() {
       try {
-        const response = await fetch(`${API_URL}/temples`, {
-          signal: controller.signal,
+        setLoading(true)
+        setError("")
+
+        const data = await getMapPlaces()
+
+        const formattedPlaces = data.map((place) => {
+          const metadata = placeMetadata[place.slug] || {}
+          const era = place.era || place.period || "Not specified"
+          const eraText = era.toLowerCase()
+
+          const eraFilter = /coptic/.test(eraText)
+            ? "coptic"
+            : /mamluk|islamic|ottoman/.test(eraText)
+              ? "islamic"
+              : /kingdom|pharaonic|greco|ancient|dynasty/.test(eraText)
+                ? "ancient"
+                : eraText
+
+          return {
+            id: place._id,
+            templeId: place._id,
+            mapId: metadata.mapId,
+            slug: place.slug,
+            name: place.name,
+            image: place.thumbnail?.image_url || "",
+            alt: place.name,
+            location: place.location || "Egypt",
+            era,
+            eraFilter,
+            region: metadata.region || "",
+            type: metadata.type || "Not specified",
+            typeFilter: metadata.typeFilter || "",
+            description: place.description || "",
+          }
         })
 
-        const result = await response.json()
-
-        if (!response.ok) {
-          throw new Error("Unable to load temples")
+        if (active) {
+          setPlaces(formattedPlaces)
+          setSelectedPlace(formattedPlaces[0] || null)
         }
-
-        if (!controller.signal.aborted) {
-          setTemples(
-            (result.data || []).filter(
-              (temple) => temple.isPublished === true
-            )
-          )
+      } catch (err) {
+        if (active) {
+          setError("Unable to load historical places.")
+          console.error(err)
         }
-      } catch (error) {
-        if (!controller.signal.aborted) {
-          console.error("Failed to load temples:", error)
-        }
+      } finally {
+        if (active) setLoading(false)
       }
     }
 
-    loadTemples()
+    loadPlaces()
 
-    return () => controller.abort()
+    return () => {
+      active = false
+    }
   }, [])
 
   const handleSelectPlace = async (place) => {
+    if (!place) return
+
     setSelectedPlace(place)
 
-    if (!token || !place?.name) return
-
-    const matches = temples.filter(
-      (temple) =>
-        temple.name?.trim().toLowerCase() ===
-        place.name.trim().toLowerCase()
-    )
-
-    if (matches.length !== 1) return
+    if (!token || !place.templeId) return
 
     try {
-      await recordVisit(token, matches[0]._id)
-    } catch (error) {
-      console.error("Failed to record visit:", error)
+      await recordVisit(token, place.templeId)
+    } catch (err) {
+      console.error("Failed to record visit:", err)
     }
   }
 
   const filteredPlaces = useMemo(() => {
-    return places.filter((place) => {
-      return (
-        place.name.toLowerCase().includes(search.toLowerCase()) &&
-        (selectedEra === "all" || place.eraFilter === selectedEra) &&
-        (selectedType === "all" || place.typeFilter === selectedType) &&
-        (selectedRegion === "all" || place.region === selectedRegion)
-      )
-    })
-  }, [search, selectedEra, selectedType, selectedRegion])
+    return places.filter((place) =>
+      normalizeName(place.name).includes(normalizeName(search)) &&
+      (selectedEra === "all" || place.eraFilter === selectedEra) &&
+      (selectedType === "all" || place.typeFilter === selectedType) &&
+      (selectedRegion === "all" || place.region === selectedRegion)
+    )
+  }, [places, search, selectedEra, selectedType, selectedRegion])
 
   useEffect(() => {
-    if (
-      filteredPlaces.length > 0 &&
-      !filteredPlaces.some((place) => place.id === selectedPlace.id)
-    ) {
-      setSelectedPlace(filteredPlaces[0])
+    if (!filteredPlaces.some((place) => place.id === selectedPlace?.id)) {
+      setSelectedPlace(filteredPlaces[0] || null)
     }
   }, [filteredPlaces, selectedPlace])
+
+  const currentPlace =
+    filteredPlaces.find((place) => place.id === selectedPlace?.id) ||
+    filteredPlaces[0] ||
+    null
 
   return (
     <main className="box-border min-h-screen bg-background px-[32px] py-[22px] font-body text-foreground max-[850px]:px-[18px]">
@@ -117,25 +183,42 @@ function ExploreMap() {
         onRegionChange={setSelectedRegion}
       />
 
-      <section className="grid h-[calc(100vh-190px)] min-h-[450px] grid-cols-[minmax(0,1.7fr)_minmax(280px,0.85fr)] gap-[18px] max-[850px]:h-auto max-[850px]:grid-cols-1">
+      {loading ? (
+        <p className="py-10 text-center text-muted-foreground">
+          Loading historical places...
+        </p>
+      ) : error ? (
+        <p role="alert" className="py-10 text-center text-red-500">
+          {error}
+        </p>
+      ) : (
+        <section className="grid h-[calc(100vh-190px)] min-h-[450px] grid-cols-[minmax(0,1.7fr)_minmax(280px,0.85fr)] gap-[18px] max-[850px]:h-auto max-[850px]:grid-cols-1">
 
-        <div className="block min-h-0 overflow-hidden rounded-[18px] border border-border bg-[#F2EBDD] p-0 max-[850px]:min-h-[400px]">
-          <EgyptMap
-            places={places}
-            selectedPlace={selectedPlace}
+          <div className="block min-h-0 overflow-hidden rounded-[18px] border border-border bg-[#F2EBDD] p-0 max-[850px]:min-h-[400px]">
+            {currentPlace ? (
+              <EgyptMap
+                places={filteredPlaces}
+                selectedPlace={currentPlace}
+                onSelectPlace={handleSelectPlace}
+              />
+            ) : (
+              <p className="p-6 text-center text-[#514A3D]">
+                No historical places found.
+              </p>
+            )}
+          </div>
+
+          <PlaceDetails
+            places={filteredPlaces}
+            selectedPlace={currentPlace}
             onSelectPlace={handleSelectPlace}
           />
-        </div>
 
-        <PlaceDetails
-          places={filteredPlaces}
-          selectedPlace={selectedPlace}
-          onSelectPlace={handleSelectPlace}
-        />
-
-      </section>
+        </section>
+      )}
     </main>
   )
 }
 
 export default ExploreMap
+
