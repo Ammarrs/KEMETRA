@@ -22,7 +22,11 @@ export function StoryProvider({ children }) {
       setError(null);
 
       const response = await fetch(
+<<<<<<< HEAD
         `${BASE}api/v1/stories/${id}`
+=======
+        `${BASE}/api/v1/stories/${id}`
+>>>>>>> b2af0ad1073fec0d79ef62905370fc14523d74ea
       );
 
       const result = await response.json();

@@ -58,7 +58,7 @@ function ResetPassword() {
       }
 
       const response = await fetch(
-        `${BASE.replace(/\/+$/, "")}/auth/reset_password`,
+        `${(import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api/v1").replace(/\/+$/, "")}/auth/reset_password`,
         {
           method: "POST",
           headers: {
