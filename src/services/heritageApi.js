@@ -17,7 +17,7 @@ export const setAdminToken = (token) => {
   adminToken = token || "";
 };
 const adminConfig = () => {
-  if (!adminToken)
+  if (user?.role?.toLowerCase() === "admin")
     throw new Error(
       "Admin login required. Connect the login flow before editing.",
     );
