@@ -1,84 +1,31 @@
+
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { FaBookmark, FaRegBookmark } from "react-icons/fa";
+
 import { useAuth } from "../../../context/Authentication/authContext";
 import {
   getSavedStories,
   saveStory,
   removeSavedStory,
 } from "../../../services/profileApi";
-
-const API_URL = (
-  import.meta.env.VITE_API_URL ||
-  "http://localhost:3000/api/v1"
-).replace(/\/+$/, "");
+import { useStory } from "../../../context/story/StoryContext";
 
 const StoryEditorialHeader = () => {
   const { id } = useParams();
   const { token } = useAuth();
 
-  const [story, setStory] = useState(null);
+  // Get story data from Story Context
+  const { story, loading, error } = useStory();
+
+  // Saved Stories States
   const [savedIds, setSavedIds] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [savedLoading, setSavedLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
   const [savedError, setSavedError] = useState("");
   const [actionError, setActionError] = useState("");
 
-  useEffect(() => {
-    const controller = new AbortController();
-
-    setStory(null);
-    setError("");
-    setActionError("");
-    setLoading(true);
-
-    async function loadStory() {
-      try {
-        if (!/^[a-f0-9]{24}$/i.test(id || "")) {
-          throw new Error("Story is not available yet.");
-        }
-
-        const response = await fetch(
-          `${API_URL}/stories/${id}`,
-          { signal: controller.signal }
-        );
-
-        const result = await response.json();
-
-        if (!response.ok) {
-          throw new Error(
-            result.message || "Unable to load story"
-          );
-        }
-
-        if (
-          result.data?.story_status !== "Published" ||
-          result.data?._id !== id
-        ) {
-          throw new Error("Story is not available.");
-        }
-
-        if (!controller.signal.aborted) {
-          setStory(result.data);
-        }
-      } catch (err) {
-        if (!controller.signal.aborted) {
-          setError(err.message);
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    }
-
-    loadStory();
-
-    return () => controller.abort();
-  }, [id]);
-
+  // Fetch Saved Stories
   useEffect(() => {
     let active = true;
 
@@ -114,8 +61,10 @@ const StoryEditorialHeader = () => {
     };
   }, [token]);
 
+  // Check if Story is Saved
   const isSaved = savedIds.includes(story?._id);
 
+  // Save / Remove Story
   async function handleSaveStory() {
     if (
       !token ||
@@ -151,6 +100,7 @@ const StoryEditorialHeader = () => {
     }
   }
 
+  // Format Story Title
   const storyTitle = Array.isArray(story?.story_title)
     ? story.story_title.join(" ")
     : story?.story_title;
