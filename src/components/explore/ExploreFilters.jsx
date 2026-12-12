@@ -29,6 +29,8 @@ function ExploreFilters({
       >
         <option value="all">All Eras</option>
         <option value="ancient">Ancient Egypt</option>
+        <option value="coptic">Coptic Egypt</option>
+        <option value="islamic">Islamic Egypt</option>
       </select>
 
       <select
@@ -39,8 +41,8 @@ function ExploreFilters({
         <option value="all">All Place Types</option>
         <option value="temple">Temple</option>
         <option value="pyramid">Pyramid</option>
-        <option value="tomb">Tomb / Necropolis</option>
-        <option value="museum">Museum</option>
+        <option value="church">Church</option>
+        <option value="mosque">Mosque</option>
       </select>
 
       <select

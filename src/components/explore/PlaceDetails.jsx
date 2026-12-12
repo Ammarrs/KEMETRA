@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+﻿import { useEffect, useState } from "react"
 import { FaBookmark, FaRegBookmark } from "react-icons/fa"
 import PlaceSelector from "./PlaceSelector"
 import { useAuth } from "../../context/Authentication/authContext"
@@ -8,10 +8,7 @@ import {
   removeSavedPlace,
 } from "../../services/profileApi"
 
-const API_URL = (
-  import.meta.env.VITE_API_URL ||
-  "http://localhost:3000/api/v1"
-).replace(/\/+$/, "")
+
 
 function PlaceDetails({
   places,
@@ -20,51 +17,15 @@ function PlaceDetails({
 }) {
   const { token } = useAuth()
 
-  const [temples, setTemples] = useState([])
+
   const [savedIds, setSavedIds] = useState([])
   const [saving, setSaving] = useState(false)
-  const [loading, setLoading] = useState(true)
+
   const [savedLoading, setSavedLoading] = useState(false)
-  const [error, setError] = useState("")
+
   const [savedError, setSavedError] = useState("")
 
-  useEffect(() => {
-    const controller = new AbortController()
 
-    async function loadTemples() {
-      try {
-        const response = await fetch(`${API_URL}/temples`, {
-          signal: controller.signal,
-        })
-
-        if (!response.ok) {
-          throw new Error("Unable to load places")
-        }
-
-        const result = await response.json()
-
-        if (!controller.signal.aborted) {
-          setTemples(
-            (result.data || []).filter(
-              (temple) => temple.isPublished === true
-            )
-          )
-        }
-      } catch (err) {
-        if (!controller.signal.aborted) {
-          setError(err.message)
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false)
-        }
-      }
-    }
-
-    loadTemples()
-
-    return () => controller.abort()
-  }, [])
 
   useEffect(() => {
     let active = true
@@ -101,13 +62,7 @@ function PlaceDetails({
     }
   }, [token])
 
-  const matchedTemple = temples.find(
-    (temple) =>
-      temple.name?.trim().toLowerCase() ===
-      selectedPlace?.name?.trim().toLowerCase()
-  )
-
-  const templeId = matchedTemple?._id
+  const templeId = selectedPlace?.templeId
   const isSaved = savedIds.includes(templeId)
 
   async function handleSavePlace() {
@@ -149,11 +104,18 @@ function PlaceDetails({
       {places.length > 0 ? (
         <>
           <div className="flex h-[220px] w-full shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-border bg-surface">
-            <img
-              className="block h-full w-full object-cover"
-              src={selectedPlace.image}
-              alt={selectedPlace.name}
-            />
+            {selectedPlace.image ? (
+              <img
+                key={selectedPlace.id}
+                className="block h-full w-full object-cover"
+                src={selectedPlace.image}
+                alt={selectedPlace.alt || selectedPlace.name}
+              />
+            ) : (
+              <span className="text-sm text-muted-foreground">
+                Image coming soon
+              </span>
+            )}
           </div>
 
           <h2 className="box-border m-0 w-fit max-w-full self-start rounded-[10px] border border-primary bg-[#171717] px-[16px] py-[9px] font-display text-[21px] font-bold text-[#D8B45A]">
@@ -229,9 +191,8 @@ function PlaceDetails({
                 !token ||
                 !templeId ||
                 saving ||
-                loading ||
                 savedLoading ||
-                Boolean(savedError)
+                false
               }
               className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[8px] border border-primary bg-card p-[9px] font-body text-[11px] font-semibold text-foreground transition-all duration-200 ease-in-out hover:bg-primary-hover hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -250,15 +211,15 @@ function PlaceDetails({
               </p>
             )}
 
-            {token && !loading && !templeId && !error && (
+            {token && !templeId && (
               <p className="text-center text-[11px] text-muted-foreground">
                 This place is not available for saving yet.
               </p>
             )}
 
-            {(error || savedError) && (
+            {savedError && (
               <p role="alert" className="text-center text-[11px] text-red-500">
-                {error || savedError}
+                {savedError}
               </p>
             )}
 
@@ -280,3 +241,5 @@ function PlaceDetails({
 }
 
 export default PlaceDetails
+
+

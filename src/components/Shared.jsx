@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { ERAS } from "../data/kemetraData";
@@ -51,7 +51,7 @@ export function ArrowLink({ to, href, children }) {
 }
 
 export function EraBadge({ era }) {
-  const e = ERAS[era];
+  const e = ERAS[era] || { label: era || "Not specified", badge: "bg-surface-secondary text-foreground" };
   return (
     <span
       className={`inline-flex h-[26px] items-center rounded-full px-3 text-[10px] font-bold uppercase leading-none tracking-[0.14em] ${e.badge}`}
@@ -60,3 +60,4 @@ export function EraBadge({ era }) {
     </span>
   );
 }
+

@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useState } from "react";
+﻿import React, { createContext, useCallback, useContext, useState } from "react";
 import api from "../../services/api.js";
 
 const AdminOverviewContext = createContext();
@@ -13,7 +13,7 @@ export function AdminOverviewProvider({ children }) {
       setLoading(true);
       setError(null);
 
-      const response = await api.get("/api/v1/admin/dashboard/overview");
+      const response = await api.get("/admin/dashboard/overview");
 
       setOverview(response.data.data);
     } catch (error) {
