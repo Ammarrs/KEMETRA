@@ -31,9 +31,9 @@ const getInitials = (name) => {
 };
 
 function Profile({
-  name = "user.name",
-  role = "user.role",
-  initials = "getInitials(name)",
+  name = "Ammarrs",
+  role = "Member",
+  initials = "AM",
   onNavigate,
 }) {
   const { user } = useAuth();
