@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { FaBookmark, FaRegBookmark } from "react-icons/fa";
@@ -69,7 +69,7 @@ const StoryEditorialHeader = () => {
     if (
       !token ||
       !story?._id ||
-      story._id !== id ||
+      (id && story._id !== id) ||
       saving ||
       savedLoading
     ) return;
@@ -138,11 +138,20 @@ const StoryEditorialHeader = () => {
           <div className="flex flex-wrap items-center gap-5 text-[11px] font-semibold tracking-[0.16em] text-muted-foreground flex-col md:flex-row">
 
             <span>WRITTEN STORY</span>
-            <span>AUDIO · SAMPLE EPISODE</span>
+            <span>AUDIO Â· SAMPLE EPISODE</span>
 
 
           </div>
 
+          <button
+            type="button"
+            onClick={handleSaveStory}
+            disabled={!token || !story?._id || loading || saving || savedLoading || Boolean(savedError)}
+            className="flex w-fit items-center gap-2 rounded-md bg-primary px-5 py-3 font-semibold text-white disabled:opacity-50"
+          >
+            {isSaved ? <FaBookmark /> : <FaRegBookmark />}
+            {saving ? "Saving..." : isSaved ? "Saved Story" : "Save Story"}
+          </button>
           {!token && (
             <p className="text-xs text-muted-foreground">
               Log in to save stories.
