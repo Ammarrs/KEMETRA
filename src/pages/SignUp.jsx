@@ -75,9 +75,9 @@ export default function SignUp() {
       onContextMenu={preventStaticContextMenu}
       onDragStart={preventDragging}
     >
-      <Navbar t={t} language={language} setLanguage={setLanguage} soundOn={soundOn} toggleSound={toggleSound} />
+      {/* <Navbar t={t} language={language} setLanguage={setLanguage} soundOn={soundOn} toggleSound={toggleSound} /> */}
       <SignUpForm t={t} />
-      <Footer t={t} language={language} setLanguage={setLanguage} />
+      {/* <Footer t={t} language={language} setLanguage={setLanguage} /> */}
       {soundMessage && <div className="sound-message" role="status">{soundMessage}</div>}
     </div>
   )

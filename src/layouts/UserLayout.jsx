@@ -17,6 +17,7 @@ import NotFound from "../pages/404/NotFound";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import ForgotPassword from "../pages/ForgotPassword";
+import SignUp from './../pages/SignUp';
 
 function UserLayout() {
   return (
@@ -37,6 +38,7 @@ function UserLayout() {
           {/* Auth & User Account Pages */}
           <Route path="/login" element={<Login />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/create-account" element={SignUp}/>
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/reset-password" element={<ResetPassword />} />
