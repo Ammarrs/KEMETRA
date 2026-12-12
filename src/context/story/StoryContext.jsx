@@ -14,7 +14,7 @@ export function StoryProvider({ children }) {
   const [story, setStory] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const { id = "6b16c3bca60c58c280efa01a" } = useParams();
+  const { id = "6b0c67c75275c6044c783650" } = useParams();
 
   const fetchStory = async () => {
     try {
