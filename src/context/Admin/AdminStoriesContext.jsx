@@ -61,7 +61,7 @@ export function AdminStoriesProvider({ children }) {
       setLoading(true);
       setError(null);
 
-      const response = await api.get(`${BASE}/stories`);
+      const response = await api.get(`${BASE}/api/v1/stories`);
       // console.log("full response",  response.data)
 
       const formattedStories = response.data.data.allStories.map(formatStory);
