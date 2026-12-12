@@ -61,6 +61,7 @@ export function AuthProvider({ children }) {
       }
 
       const { token: newToken, ...userData } = result.data || {};
+      console.log(userData);
 
       if (!newToken) {
         throw new Error("Authentication token is missing");

@@ -25,7 +25,7 @@ const normalizeEra = (value) => {
 };
 
 export const getStories = async () => {
-  const response = await api.get("/stories");
+  const response = await api.get("api/v1/stories");
   const data = response.data.data;
   const stories = data.allStories || data.stories || [];
 
@@ -51,7 +51,7 @@ export const getStories = async () => {
 };
 
 export const getPlaces = async () => {
-  const response = await api.get("/places");
+  const response = await api.get("api/v1/places");
   const data = response.data.data;
   const places = Array.isArray(data) ? data : data.places || [];
 
@@ -66,7 +66,7 @@ export const getPlaces = async () => {
 };
 
 export const getMapPlaces = async () => {
-  const response = await api.get("/places");
+  const response = await api.get("api/v1/places");
   const data = response.data.data;
 
   return (Array.isArray(data) ? data : data.places || []).map(
@@ -81,7 +81,7 @@ export const getMapPlaces = async () => {
 };
 
 export const getTimeline = async () => {
-  const response = await api.get("/timeline");
+  const response = await api.get("api/v1/timeline");
   const data = response.data.data;
   const timeline = Array.isArray(data) ? data : data.timeline || [];
 
