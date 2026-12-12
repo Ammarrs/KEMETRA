@@ -31,12 +31,13 @@ const getInitials = (name) => {
 };
 
 function Profile({
-  name = user.name,
-  role = user.role,
-  initials = getInitials(name),
+  name = "user.name",
+  role = "user.role",
+  initials = "getInitials(name)",
   onNavigate,
 }) {
   const { user } = useAuth();
+  
   return (
     <Link
       to="/profile"
