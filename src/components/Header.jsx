@@ -6,6 +6,7 @@ import SideMenu from "./SideMenu";
 import LoginButton from "./LoginButton";
 import DashboardButton from "./DashboardButton";
 import LogoutButton from "./LogoutButton";
+import { useAuth } from "../context/Authentication/authContext";
 
 function Header() {
 
