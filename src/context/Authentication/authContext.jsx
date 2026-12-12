@@ -7,7 +7,7 @@ const BASE = (
   import.meta.env.VITE_API_BASE_URL ||
   import.meta.env.VITE_API_URL ||
   "http://localhost:3000/api/v1"
-).replace(/\/+$/, "");
+).replace(/\/+$/, "").replace(/\/api\/v1$/, "") + "/api/v1";
 
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
@@ -37,7 +37,7 @@ export function AuthProvider({ children }) {
   const [sendingCode, setSendingCode] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
 
-  const isAdmin = user?.role === ("admin" || "Admin");
+  const isAdmin = user?.role?.toLowerCase() === "admin";
 
   const navigate = useNavigate();
 
@@ -278,4 +278,3 @@ export function AuthProvider({ children }) {
     </AuthContext.Provider>
   );
 }
-

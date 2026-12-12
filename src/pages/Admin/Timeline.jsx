@@ -1,124 +1,135 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+
 import AdminTimelineHeader from "../../components/admin/timeline/AdminTimelineHeader";
 import TimelineNotice from "../../components/admin/timeline/TimelineNotice";
 import TimelineFilters from "../../components/admin/timeline/TimelineFilters";
 import MilestoneList from "../../components/admin/timeline/MilestoneList";
 import MilestoneEditor from "../../components/admin/timeline/MilestoneEditor";
 
-const timelineImage = "/story/592b737b45f754171d2663cd232cf9bd1602e461.jpg";
+import {
+  getAdminTimeline,
+  addMilestone,
+  updateMilestone,
+  deleteMilestone,
+  reorderMilestones,
+  getApiError,
+} from "../../services/heritageApi";
 
-const initialMilestones = [
-  {
-    id: 1,
-    era: "Early Dynastic",
-    status: "Draft",
-    title: "Communities along the Nile",
-    dateLabel: "Early Dynastic period · Approximate",
-    certainty: "Approximate",
-    place: "Nile landscapes",
-    story: "Story pending",
-    summary: "Communities taking shape beside the Nile.",
-    description:
-      "An editorial introduction to early settlements and connected river landscapes.",
-    imageDescription: "Nile landscapes associated with early communities.",
-    orderLabel: "First milestone",
-    sourceNote: "Historical range awaits curatorial review.",
-  },
-  {
-    id: 2,
-    era: "Old Kingdom",
-    status: "Draft",
-    title: "Building the Giza landscape",
-    dateLabel: "Old Kingdom · Approximate period",
-    certainty: "Approximate",
-    place: "Giza Pyramids",
-    story: "Giza: a horizon in stone",
-    summary:
-      "A landscape of monumental building, skilled work and collective memory on the Giza Plateau.",
-    description:
-      "Read the Giza landscape as more than a single monument. This milestone introduces the relationship between building, material and place.\n\nEditorial sample copy: add verified historical context and source notes before publication.",
-    imageDescription: "Pyramids on the sunlit Giza Plateau.",
-    orderLabel: "After Communities along the Nile",
-    sourceNote: "Historical range and narrative await curatorial review.",
-  },
-  {
-    id: 3,
-    era: "New Kingdom",
-    status: "Published",
-    title: "Sacred spaces at Thebes",
-    dateLabel: "New Kingdom · Approximate period",
-    certainty: "Approximate",
-    place: "Karnak Temple",
-    story: "Reading the walls of Karnak",
-    summary: "Temple spaces and processional routes at Thebes.",
-    description:
-      "A sample introduction to sacred architecture, ritual movement and royal memory.",
-    imageDescription: "Columns and temple spaces at Karnak.",
-    orderLabel: "After Building the Giza landscape",
-    sourceNote: "Publication copy requires final source checks.",
-  },
-  {
-    id: 4,
-    era: "Greco-Roman",
-    status: "Draft",
-    title: "Temples beside the Nile",
-    dateLabel: "Greco-Roman period · Approximate",
-    certainty: "Approximate",
-    place: "Philae Temple",
-    story: "Along the Nile at Philae",
-    summary: "A temple landscape shaped by movement and exchange.",
-    description:
-      "A sample interpretation of Philae within the connected Nile landscape.",
-    imageDescription: "Philae Temple beside the Nile.",
-    orderLabel: "After Building the Giza landscape",
-    sourceNote: "Dates and interpretation await specialist review.",
-  },
-  {
-    id: 5,
-    era: "Coptic Egypt",
-    status: "Published",
-    title: "Coptic places of gathering",
-    dateLabel: "Coptic period · Approximate",
-    certainty: "Approximate",
-    place: "The Hanging Church",
-    story: "A sanctuary above the city",
-    summary: "Places of worship, community and memory.",
-    description:
-      "A sample introduction to churches and communities in historic Cairo.",
-    imageDescription: "A historic church interior in Cairo.",
-    orderLabel: "After Building the Giza landscape",
-    sourceNote: "Verify architectural chronology before publication.",
-  },
-  {
-    id: 6,
-    era: "Islamic Egypt",
-    status: "Published",
-    title: "Courtyards of historic Cairo",
-    dateLabel: "Mamluk period · Approximate",
-    certainty: "Approximate",
-    place: "Sultan Hassan",
-    story: "The art of the courtyard",
-    summary: "Architecture, learning and urban life in Cairo.",
-    description:
-      "A sample introduction to courtyards, architecture and connected city life.",
-    imageDescription: "The courtyard of a historic Cairo monument.",
-    orderLabel: "After Building the Giza landscape",
-    sourceNote: "Review terminology and historical range.",
-  },
-];
+const fallbackImage = "/story/592b737b45f754171d2663cd232cf9bd1602e461.jpg";
+
+const fromApi = (item) => ({
+  ...item,
+  id: item._id,
+  era: item.name,
+  title: item.subtitle,
+  dateLabel: item.period,
+  summary: item.focus || "",
+  place: item.relatedPlace || "Giza Pyramids",
+  story: item.relatedStory || "Story pending",
+  orderLabel: "First milestone",
+  imageDescription: item.imageDescription || "",
+  sourceNote: item.sourceNote || "",
+});
+
+const toApi = (item) => ({
+  name: item.era,
+  slug:
+    item.slug ||
+    item.era
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, ""),
+
+  subtitle: item.title,
+  period: item.dateLabel,
+  category: item.category || "Pharaonic",
+  description: item.description,
+  focus: item.summary,
+  landscape: item.landscape || "",
+  closer: item.closer || "",
+  image: item.image || "",
+  imageDescription: item.imageDescription,
+  relatedPlace: item.place,
+  relatedStory: item.story,
+  certainty: item.certainty,
+  sourceNote: item.sourceNote,
+  status: item.status,
+  order: item.order ?? 0,
+});
+
+const emptyMilestone = {
+  id: null,
+  era: "Old Kingdom",
+  title: "",
+  dateLabel: "",
+  category: "Pharaonic",
+  description: "",
+  summary: "",
+  landscape: "",
+  closer: "",
+  image: "",
+  imageDescription: "",
+  place: "Giza Pyramids",
+  story: "Story pending",
+  certainty: "Approximate",
+  status: "Draft",
+  orderLabel: "First milestone",
+  sourceNote: "",
+  isNew: true,
+};
 
 const Timeline = () => {
-  const [milestones, setMilestones] = useState(initialMilestones);
-  const [selectedId, setSelectedId] = useState(2);
+  const [milestones, setMilestones] = useState([]);
+  const [draft, setDraft] = useState(null);
+
   const [filters, setFilters] = useState({
     search: "",
     era: "all",
     status: "all",
     order: "earliest",
   });
-  const selected = milestones.find((item) => item.id === selectedId) ?? null;
+
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const reload = async () => {
+    const records = await getAdminTimeline();
+
+    setMilestones(records.map(fromApi));
+
+    return records;
+  };
+
+  useEffect(() => {
+    let active = true;
+
+    getAdminTimeline()
+      .then((records) => {
+        if (active) {
+          setMilestones(records.map(fromApi));
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setError(getApiError(err));
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const filtered = useMemo(() => {
     const query = filters.search.trim().toLowerCase();
+
     const result = milestones.filter(
       (item) =>
         (!query ||
@@ -128,84 +139,172 @@ const Timeline = () => {
         (filters.era === "all" || item.era === filters.era) &&
         (filters.status === "all" || item.status === filters.status),
     );
+
     return filters.order === "latest" ? [...result].reverse() : result;
   }, [milestones, filters]);
 
-  const updateFilter = (name, value) =>
-    setFilters((current) => ({ ...current, [name]: value }));
-  const updateSelected = (name, value) =>
-    setMilestones((current) =>
-      current.map((item) =>
-        item.id === selectedId ? { ...item, [name]: value } : item,
-      ),
+  const selectedId = draft?.id ?? null;
+
+  const selectMilestone = (id) => {
+    const milestone = milestones.find((item) => item.id === id);
+
+    if (milestone) {
+      setDraft({
+        ...milestone,
+        isNew: false,
+      });
+    }
+  };
+
+  const run = async (operation, message) => {
+    setBusy(true);
+    setError("");
+    setNotice("");
+
+    try {
+      await operation();
+      await reload();
+
+      setNotice(message);
+    } catch (err) {
+      setError(getApiError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const save = () => {
+    if (
+      !draft ||
+      !draft.era.trim() ||
+      !draft.title.trim() ||
+      !draft.dateLabel.trim() ||
+      !draft.description.trim()
+    ) {
+      setError("Era, title, date and description are required.");
+
+      return;
+    }
+
+    run(async () => {
+      if (draft.isNew) {
+        await addMilestone(
+          toApi({
+            ...draft,
+            order: milestones.length,
+          }),
+        );
+      } else {
+        await updateMilestone(draft.id, toApi(draft));
+      }
+
+      setDraft(null);
+    }, "Milestone saved to MongoDB.");
+  };
+
+  const remove = (id) => {
+    if (!window.confirm("Permanently delete this milestone from MongoDB?")) {
+      return;
+    }
+
+    run(async () => {
+      await deleteMilestone(id);
+      setDraft(null);
+    }, "Milestone deleted.");
+  };
+
+  const move = (id, direction) => {
+    const index = milestones.findIndex((item) => item.id === id);
+
+    const target = index + direction;
+
+    if (index < 0 || target < 0 || target >= milestones.length) {
+      return;
+    }
+
+    const next = [...milestones];
+
+    [next[index], next[target]] = [next[target], next[index]];
+
+    run(
+      () => reorderMilestones(next.map((item) => item.id)),
+      "Timeline order saved.",
     );
-  const moveMilestone = (id, direction) =>
-    setMilestones((current) => {
-      const index = current.findIndex((item) => item.id === id);
-      const target = index + direction;
-      if (index < 0 || target < 0 || target >= current.length) return current;
-      const next = [...current];
-      [next[index], next[target]] = [next[target], next[index]];
-      return next;
-    });
-  const deleteMilestone = (id) => {
-    const next = milestones.filter((item) => item.id !== id);
-    setMilestones(next);
-    if (selectedId === id) setSelectedId(next[0]?.id ?? null);
   };
-  const addMilestone = () => {
-    const id = Date.now();
-    const item = {
-      ...initialMilestones[0],
-      id,
-      title: "Untitled milestone",
-      era: "Early Dynastic",
-      status: "Draft",
-    };
-    setMilestones((current) => [...current, item]);
-    setSelectedId(id);
-  };
+
   return (
     <main className="min-h-screen bg-background text-foreground">
       <div className="mx-auto w-full max-w-[1440px] px-4 py-7 sm:px-6 lg:px-8">
         <p className="mb-6 font-body text-xs text-muted-foreground">
           Admin / Timeline
         </p>
+
         <AdminTimelineHeader
-          onAddMilestone={addMilestone}
+          onAddMilestone={() => setDraft({ ...emptyMilestone })}
           onPreview={() =>
             window.open("/timeline", "_blank", "noopener,noreferrer")
           }
         />
+
         <TimelineNotice />
-        <TimelineFilters filters={filters} onChange={updateFilter} />
+
+        <TimelineFilters
+          filters={filters}
+          onChange={(name, value) =>
+            setFilters((current) => ({
+              ...current,
+              [name]: value,
+            }))
+          }
+        />
+
+        {loading && (
+          <p role="status" className="mt-5 font-body">
+            Loading milestones...
+          </p>
+        )}
+
+        {busy && (
+          <p role="status" className="mt-5 font-body">
+            Saving changes...
+          </p>
+        )}
+
+        {error && (
+          <p role="alert" className="mt-5 font-body text-destructive">
+            {error}
+          </p>
+        )}
+
+        {notice && (
+          <p role="status" className="mt-5 font-body text-success">
+            {notice}
+          </p>
+        )}
+
         <div className="mt-8 grid items-start gap-6 xl:grid-cols-[minmax(0,0.9fr)_minmax(430px,1.1fr)]">
           <MilestoneList
             milestones={filtered}
             selectedId={selectedId}
-            onSelect={setSelectedId}
-            onMove={moveMilestone}
-            onDelete={deleteMilestone}
+            onSelect={selectMilestone}
+            onMove={move}
+            onDelete={remove}
           />
+
           <MilestoneEditor
-            milestone={selected}
-            onChange={updateSelected}
-            onSave={() =>
-              setMilestones((current) =>
-                current.map((item) =>
-                  item.id === selectedId ? { ...item } : item,
-                ),
-              )
+            milestone={draft}
+            onChange={(name, value) =>
+              setDraft((current) => ({
+                ...current,
+                [name]: value,
+              }))
             }
-            onCancel={() => setSelectedId(null)}
-            onDelete={deleteMilestone}
-            image={timelineImage}
+            onSave={save}
+            onCancel={() => setDraft(null)}
+            onDelete={remove}
+            image={draft?.image || fallbackImage}
           />
         </div>
-        <footer className="mt-12 border-t border-border py-5 font-body text-[0.65rem] text-muted-foreground">
-          KEMETRA · Curatorial workspace · Local interactive prototype. Connect
-          save and delete actions to the project API before production.
-        </footer>
       </div>
     </main>
   );
