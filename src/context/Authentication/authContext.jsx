@@ -32,6 +32,8 @@ export function AuthProvider({ children }) {
 
   const [savingProfile, setSavingProfile] = useState(false);
 
+  const isAdmin = user?.role === ("admin" || "Admin");
+
   const navigate = useNavigate();
   const login = async (email, password, rememberMe) => {
     if (loggingIn) return false;
@@ -66,7 +68,7 @@ export function AuthProvider({ children }) {
       setUserError(
         error.message === "Failed to fetch"
           ? "Can't reach the server"
-          : error.message
+          : error.message,
       );
       return false;
     } finally {
@@ -98,7 +100,6 @@ export function AuthProvider({ children }) {
       setUser(result.data);
       setConnected(true);
     } catch (error) {
-
       if (error.status === 401) {
         clearToken();
         setUser(null);
@@ -152,7 +153,6 @@ export function AuthProvider({ children }) {
     }
   };
 
-
   const forgotPassword = async (email) => {
     if (sendingCode) return { success: false };
 
@@ -185,8 +185,6 @@ export function AuthProvider({ children }) {
     }
   };
 
-
-
   useEffect(() => {
     getUserAfterLogin();
   }, []);
@@ -199,6 +197,7 @@ export function AuthProvider({ children }) {
     userError,
     setUserError,
     connected,
+    isAdmin,
     login,
     logout,
     forgotPassword,
@@ -221,7 +220,7 @@ export function AuthProvider({ children }) {
     sendingCode,
 
     savingProfile,
-    updateProfile
+    updateProfile,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
