@@ -9,6 +9,7 @@ import PrivacySettings from "./../components/settings/PrivacySettings";
 import ThemeSettings from "../components/settings/ThemeSettings";
 import { useSettings } from "../context/Settings/SettingsContext";
 import { useAuth } from "../context/Authentication/authContext";
+import SignInPrompt from './../components/settings/SignInPrompt';
 
 const Settings = () => {
   const [activeSection, setActiveSection] = useState("account");
@@ -38,14 +39,15 @@ const Settings = () => {
           </p>
         </div>
 
-        <div className="grid items-start gap-5 lg:grid-cols-[250px_minmax(0,1fr)]">
+        <div className="grid items-start gap-5 lg:grid-cols-[250px_minmax(0,1fr)] ">
           <SettingsNav
             activeSection={activeSection}
             setActiveSection={setActiveSection}
           />
 
           <div className="min-w-0 space-y-4">
-            {activeSection === "account" && <AccountSettings />}
+            {connected || <SignInPrompt />}
+            {(activeSection === "account" && connected) && <AccountSettings />}
             {activeSection === "language" && <LanguageSettings />}
             {activeSection === "theme" && <ThemeSettings />}
             {activeSection === "ambient" && <AmbientMusicSettings />}

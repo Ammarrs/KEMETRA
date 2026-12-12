@@ -4,6 +4,7 @@ import { ProfileProvider } from "./context/Profile/profileContext";
 import { AuthProvider } from "./context/Authentication/authContext";
 import { SettingsProvider } from "./context/Settings/SettingsContext";
 import AppContent from './AppContent';
+import { StoryProvider } from './context/story/StoryContext';
 
 
 function App() {
@@ -12,7 +13,9 @@ function App() {
       <NavbarProvider>
         <ProfileProvider>
           <SettingsProvider>
-            <AppContent />
+            <StoryProvider>
+              <AppContent />
+            </StoryProvider>
           </SettingsProvider>
         </ProfileProvider>
       </NavbarProvider>

@@ -21,7 +21,7 @@ export default function SettingsNav({ activeSection, setActiveSection }) {
   ];
 
   return (
-    <aside className="overflow-auto lg:sticky lg:top-6">
+    <aside className="overflow-auto lg:sticky lg:top-6 ">
       <nav
         aria-label="Settings sections"
         className="flex gap-2 overflow-x-auto rounded-xl border border-border bg-card p-2 lg:flex-col lg:gap-1 lg:p-3"
@@ -37,8 +37,8 @@ export default function SettingsNav({ activeSection, setActiveSection }) {
               onClick={() => setActiveSection(section.id)}
               aria-current={active ? "page" : undefined}
               className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-semibold transition-colors lg:w-full ${active
-                  ? "bg-secondary text-background dark:bg-primary dark:text-secondary"
-                  : "text-muted-foreground hover:bg-surface hover:text-foreground"
+                ? "bg-secondary text-background dark:bg-primary dark:text-secondary"
+                : "text-muted-foreground hover:bg-surface hover:text-foreground"
                 }`}
             >
               <Icon size={17} />
