@@ -23,7 +23,7 @@ export function StoryProvider({ children }) {
       console.log(`${BASE}/stories/${id}`);
 
       const response = await fetch(
-        `http://localhost:3000/api/v1/stories/6b0c67c75275c6044c783650`
+        `${BASE}/api/v1/stories/${id}`
       );
 
       const result = await response.json();
