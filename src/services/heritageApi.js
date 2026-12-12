@@ -7,17 +7,21 @@ const api = axios.create({
   timeout: 15000,
 });
 
-
 export const getTimeline = async () => (await api.get("/timeline")).data.data;
 export const getPlaces = async () => (await api.get("/places")).data.data;
 
 // The admin token is kept in memory, not persisted in localStorage.
 // Supply it after authenticating with the project's login flow.
-let adminToken = "";
-export const setAdminToken = (token) => {
-  adminToken = token || "";
-};
+
+const getStoredToken = () =>
+  localStorage.getItem("token") || sessionStorage.getItem("token");
+
+let adminToken = getStoredToken() || "";
+
 const adminConfig = () => {
+  if (!adminToken) {
+    throw new Error("Admin token is not set. Please authenticate first.");
+  }
   return { headers: { Authorization: `Bearer ${adminToken}` } };
 };
 
